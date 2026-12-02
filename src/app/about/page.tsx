@@ -78,6 +78,19 @@ export default async function AboutPage() {
             practice between his classes - a place where he could work on
             speed and accuracy whenever he had a few quiet minutes.
           </p>
+          <figure className="py-2 text-center">
+            <Image
+              src="/images/abacus-front.webp"
+              alt="An abacus with orange beads"
+              width={1010}
+              height={259}
+              sizes="(min-width: 640px) 512px, 90vw"
+              className="mx-auto h-auto w-full max-w-lg drop-shadow-md"
+            />
+            <figcaption className="mt-3 text-xs text-ink-faint">
+              Where it all begins - beads, patience and practice.
+            </figcaption>
+          </figure>
           <p>
             I&apos;m not a developer, and I never imagined I would
             build something like this myself. But little by little, question

@@ -21,7 +21,6 @@ import { logPageView } from "@/lib/store";
 import { getVisitorLocation } from "@/lib/geo";
 import { pickQuote } from "@/lib/quotes";
 import { BRAND_NAME, BRAND_SHORT } from "@/lib/brand";
-import AbacusIllustration from "@/components/AbacusIllustration";
 import GuestCtaButton from "@/components/GuestCtaButton";
 import AccountMenu from "@/components/AccountMenu";
 import Footer from "@/components/Footer";
@@ -378,9 +377,17 @@ export default async function Home() {
             aria-hidden
             className="pointer-events-none absolute h-80 w-80 rounded-full bg-gold/15 blur-3xl"
           />
-          <div className="relative rounded-3xl bg-brand-soft p-6 sm:p-10">
-            <AbacusIllustration className="h-60 w-60 sm:h-72 sm:w-72" />
-            <p className="mt-6 max-w-[260px] text-balance text-center font-display text-base italic text-brand-dark">
+          <div className="relative w-full max-w-[500px] rounded-3xl bg-brand-soft p-6 sm:p-10">
+            <Image
+              src="/images/abacus-angled.webp"
+              alt="A classroom abacus with orange beads"
+              width={992}
+              height={560}
+              priority
+              sizes="(min-width: 768px) 420px, 90vw"
+              className="mx-auto h-auto w-full drop-shadow-xl"
+            />
+            <p className="mx-auto mt-6 max-w-[260px] text-balance text-center font-display text-base italic text-brand-dark">
               &ldquo;{quote}&rdquo;
             </p>
           </div>
