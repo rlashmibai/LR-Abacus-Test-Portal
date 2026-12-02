@@ -43,25 +43,28 @@ export default function PrivacyPolicyPage() {
             <div className="space-y-6 p-6 text-sm leading-relaxed text-ink-soft md:p-10">
               <div>
                 <h2 className="font-display text-base font-semibold text-ink">
-                  What I collect
+                  What you need to create an account
                 </h2>
                 <p className="mt-2">
-                  If you register, I ask only for a User ID you choose, your
-                  name, and a password. Your password is
-                  never stored as plain text - it&apos;s protected before it
-                  ever reaches the database. If you use the site as a guest,
-                  nothing about you is saved at all beyond your current
-                  browser session, and it disappears once that session ends.
+                  Just three things: a name, a User ID you choose, and a
+                  password. Your password is never stored as plain text -
+                  it&apos;s protected before it ever reaches the database. If
+                  you use the site as a guest, nothing about you is saved at
+                  all beyond your current browser session, and it disappears
+                  once that session ends.
                 </p>
               </div>
               <div>
                 <h2 className="font-display text-base font-semibold text-ink">
-                  Why I collect it
+                  Why do you need a User ID?
                 </h2>
                 <p className="mt-2">
-                  Solely to let you log back in and see your own test history,
-                  scores, streaks, and badges. That&apos;s the only reason any
-                  of it exists.
+                  Your User ID is your login name. It is how the site knows
+                  which test history, scores, streaks, and badges belong to
+                  you, so you can log back in any time and pick up where you
+                  left off. Every User ID is unique, which is why no two
+                  students can share one. That&apos;s the only reason it
+                  exists.
                 </p>
               </div>
               <div>
