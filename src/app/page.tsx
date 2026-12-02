@@ -397,7 +397,7 @@ export default async function Home() {
       {/* Features */}
       <section className="mx-auto max-w-6xl px-4 py-16 md:px-8">
         <div className="text-center">
-          <h2 className="font-display text-3xl font-semibold text-ink">
+          <h2 className="font-display text-[2rem] font-semibold sm:text-4xl text-ink">
             Everything a student needs to practice smarter
           </h2>
           <p className="mt-3 text-ink-soft">
@@ -415,7 +415,7 @@ export default async function Home() {
               <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${color}`}>
                 <Icon size={20} />
               </div>
-              <h3 className="mt-4 font-display text-base font-semibold text-ink">
+              <h3 className="mt-4 font-display text-lg font-semibold text-ink sm:text-xl">
                 {title}
               </h3>
               <p className="mt-1.5 text-sm text-ink-soft">{text}</p>
@@ -427,7 +427,7 @@ export default async function Home() {
       {/* How it works */}
       <section className="bg-brand-soft py-16">
         <div className="mx-auto max-w-6xl px-4 md:px-8">
-          <h2 className="text-center font-display text-3xl font-semibold text-ink">
+          <h2 className="text-center font-display text-[2rem] font-semibold sm:text-4xl text-ink">
             How it works
           </h2>
           <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
@@ -451,7 +451,7 @@ export default async function Home() {
         <div className="overflow-hidden rounded-3xl bg-surface shadow-sm ring-1 ring-line">
           <div className="flex items-center justify-center gap-2.5 bg-brand px-6 py-5 text-white">
             <Monitor size={20} />
-            <h2 className="font-display text-xl font-semibold sm:text-2xl">
+            <h2 className="font-display text-2xl font-semibold sm:text-3xl">
               What You See Is What You Get
             </h2>
           </div>
@@ -479,7 +479,7 @@ export default async function Home() {
                     className="h-auto w-full"
                   />
                 </div>
-                <p className="mx-auto mt-4 max-w-3xl text-center text-sm font-semibold text-ink">
+                <p className="mx-auto mt-4 max-w-5xl text-balance text-center text-sm font-semibold text-ink">
                   {caption}
                 </p>
               </div>
@@ -493,7 +493,7 @@ export default async function Home() {
       <section className="bg-gold-soft py-16">
         <div className="mx-auto max-w-6xl px-4 md:px-8">
           <div className="text-center">
-            <h2 className="font-display text-3xl font-semibold text-ink">
+            <h2 className="font-display text-[2rem] font-semibold sm:text-4xl text-ink">
               {BADGES.length} Badges Waiting to Be Earned
             </h2>
             <p className="mt-3 text-ink-soft">
@@ -520,7 +520,7 @@ export default async function Home() {
           project, not a business. */}
       <section className="bg-brand-soft py-16 text-center">
         <div className="mx-auto max-w-2xl px-4 md:px-8">
-          <h2 className="font-display text-3xl font-semibold text-ink">
+          <h2 className="font-display text-[2rem] font-semibold sm:text-4xl text-ink">
             Disclaimer
           </h2>
           <p className="mt-4 text-base text-ink-soft">
@@ -541,7 +541,7 @@ export default async function Home() {
       {/* Final CTA - solid brand band so it reads as the closing statement. */}
       <section className="bg-brand py-16 text-center">
         <div className="mx-auto max-w-4xl px-4 md:px-8">
-          <h2 className="font-display text-3xl font-semibold text-white">
+          <h2 className="font-display text-[2rem] font-semibold sm:text-4xl text-white">
             Ready to test your speed?
           </h2>
           <p className="mt-3 text-white/80">
