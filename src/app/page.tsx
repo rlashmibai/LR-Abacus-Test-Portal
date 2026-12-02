@@ -83,87 +83,141 @@ const FEATURES = [
   },
 ];
 
+// How each screenshot sits in the "What You See Is What You Get" grid:
+// wide = its own full-width row (so small text stays readable), half = two side
+// by side, narrow / compact = its own row but kept to a sensible width.
+type ShowcaseLayout = "wide" | "half" | "narrow" | "compact";
+
+const SHOWCASE_IMAGE_WIDTH: Record<ShowcaseLayout, string> = {
+  wide: "",
+  half: "",
+  narrow: "max-w-3xl",
+  compact: "max-w-md",
+};
+
 const SHOWCASE = [
   {
-    src: "/images/showcase/operations.png",
+    src: "/images/showcase/operations-fit.png",
+    width: 1200,
+    height: 440,
+    layout: "wide" as ShowcaseLayout,
     alt: "Screenshot of the operation picker: Addition & Subtraction, Multiplication, Division, and Mixed",
     caption:
       "Start by picking what to practice: addition & subtraction, multiplication, division, or a mixed test that blends them all together in one go.",
   },
   {
-    src: "/images/showcase/digit-size.png",
+    src: "/images/showcase/digit-size-fit.png",
+    width: 1200,
+    height: 265,
+    layout: "wide" as ShowcaseLayout,
     alt: "Screenshot of the digit size picker: 1-Digit, 2-Digit, 3-Digit",
     caption:
       "Then choose how big the numbers should be - simple 1-digit sums for beginners, or 2- and 3-digit numbers as your child gets faster and more confident.",
   },
   {
-    src: "/images/showcase/rows.png",
+    src: "/images/showcase/rows-fit.png",
+    width: 1200,
+    height: 264,
+    layout: "wide" as ShowcaseLayout,
     alt: "Screenshot of the rows-per-question picker: 2, 3, or 4 rows",
     caption:
       "For addition & subtraction, decide how many numbers to add up in each question - 2 for a quick sum, up to 4 for a longer running total.",
   },
   {
-    src: "/images/showcase/sample-preview.png",
+    src: "/images/showcase/sample-preview-fit.png",
+    width: 1200,
+    height: 435,
+    layout: "wide" as ShowcaseLayout,
     alt: "Screenshot of a live sample question preview",
     caption:
       "Before the test even starts, see a real example question built from your exact choices - so there are no surprises once you begin.",
   },
   {
-    src: "/images/showcase/question-count.png",
+    src: "/images/showcase/question-count-fit.png",
+    width: 1200,
+    height: 263,
+    layout: "wide" as ShowcaseLayout,
     alt: "Screenshot of the question count picker: 25, 50, or 100 questions",
     caption:
       "Choose how long the practice session should be: a quick 25-question warm-up, or a full 100-question session for serious practice.",
   },
   {
-    src: "/images/showcase/mode.png",
+    src: "/images/showcase/mode-fit.png",
+    width: 1200,
+    height: 385,
+    layout: "wide" as ShowcaseLayout,
     alt: "Screenshot of the Practice Mode vs Exam Mode picker",
     caption:
       "Pick Practice Mode to take your time and learn without pressure, or Exam Mode to race a countdown clock and build real exam speed.",
   },
   {
-    src: "/images/showcase/elegant-ui.png",
+    src: "/images/showcase/elegant-ui-fit.png",
+    width: 1102,
+    height: 750,
+    layout: "narrow" as ShowcaseLayout,
     alt: "Screenshot of the clean question-answering grid during a test",
     caption:
       "While taking the test, every question sits in its own clean card with the numbers laid out just like on a real abacus worksheet - simple and easy to focus on.",
   },
   {
-    src: "/images/showcase/correction.png",
+    src: "/images/showcase/correction-fit.png",
+    width: 1200,
+    height: 552,
+    layout: "wide" as ShowcaseLayout,
     alt: "Screenshot of the answer review showing correct, wrong, and skipped questions",
     caption:
       "The moment you submit, every question is marked correct, wrong, or skipped, with the right answer shown right there - so you know exactly what to practice next.",
   },
   {
-    src: "/images/showcase/scorecard.png",
+    src: "/images/showcase/scorecard-fit.png",
+    width: 1200,
+    height: 155,
+    layout: "wide" as ShowcaseLayout,
     alt: "Screenshot of the results scorecard: total questions, answered, correct, time taken",
     caption:
       "A clear scorecard sums up how you did - how many questions you answered, how many you got right, and how long the whole test took.",
   },
   {
-    src: "/images/showcase/results-summary-v2.png",
+    src: "/images/showcase/results-summary-fit.png",
+    width: 1200,
+    height: 529,
+    layout: "wide" as ShowcaseLayout,
     alt: "Screenshot of the results history table listing every past test",
     caption:
       "Every test is saved automatically, so you can look back anytime and see how you've been doing across every attempt.",
   },
   {
-    src: "/images/showcase/score-trend-v2.png",
+    src: "/images/showcase/score-trend-fit.png",
+    width: 1200,
+    height: 618,
+    layout: "half" as ShowcaseLayout,
     alt: "Screenshot of the score progress chart plotted across every test taken",
     caption:
       "A score trend chart plots every test's percentage over time, so you can watch accuracy climb test after test.",
   },
   {
-    src: "/images/showcase/speed-trend-v2.png",
+    src: "/images/showcase/speed-trend-fit.png",
+    width: 1200,
+    height: 594,
+    layout: "half" as ShowcaseLayout,
     alt: "Screenshot of the speed progress chart plotted across every test taken",
     caption:
       "A matching speed trend chart tracks how long each test takes, so getting faster is just as visible as getting more accurate.",
   },
   {
-    src: "/images/showcase/weekly-streak.png",
+    src: "/images/showcase/weekly-streak-fit.png",
+    width: 1200,
+    height: 173,
+    layout: "wide" as ShowcaseLayout,
     alt: "Screenshot of the weekly practice streak indicator",
     caption:
       "A simple weekly streak tracker shows which days you practiced, encouraging kids to come back and keep the habit going.",
   },
   {
-    src: "/images/showcase/dashboard.png",
+    src: "/images/showcase/dashboard-fit.png",
+    width: 643,
+    height: 750,
+    layout: "compact" as ShowcaseLayout,
     alt: "Screenshot of the personalized sidebar greeting and navigation",
     caption:
       "Log in and you're greeted by name, with your Dashboard, Progress, Achievements, and Results all just one click away.",
@@ -395,21 +449,30 @@ export default async function Home() {
             </h2>
           </div>
           <div className="grid grid-cols-1 gap-6 p-6 sm:grid-cols-2 md:p-10">
-            {SHOWCASE.map(({ src, alt, caption }) => (
+            {SHOWCASE.map(({ src, alt, caption, width, height, layout }) => (
               <div
                 key={src}
-                className="flex flex-col rounded-2xl bg-paper p-4 ring-1 ring-line"
+                className={`flex flex-col rounded-2xl bg-paper p-4 ring-1 ring-line ${
+                  layout === "half" ? "" : "sm:col-span-2"
+                }`}
               >
-                <div className="overflow-hidden rounded-xl bg-brand-soft ring-1 ring-line">
+                <div
+                  className={`mx-auto w-full overflow-hidden rounded-xl bg-brand-soft ring-1 ring-line ${SHOWCASE_IMAGE_WIDTH[layout]}`}
+                >
                   <Image
                     src={src}
                     alt={alt}
-                    width={1200}
-                    height={750}
+                    width={width}
+                    height={height}
+                    sizes={
+                      layout === "half"
+                        ? "(min-width: 640px) 520px, 100vw"
+                        : "(min-width: 1024px) 1000px, 100vw"
+                    }
                     className="h-auto w-full"
                   />
                 </div>
-                <p className="mt-4 text-center text-sm font-semibold text-ink">
+                <p className="mx-auto mt-4 max-w-3xl text-center text-sm font-semibold text-ink">
                   {caption}
                 </p>
               </div>
