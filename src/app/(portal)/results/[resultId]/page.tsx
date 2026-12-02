@@ -113,7 +113,7 @@ export default async function ResultDetailPage({
           <div className="flex flex-wrap items-center gap-4 text-xs font-semibold">
             <span className="flex items-center gap-1 text-good">✓ Correct</span>
             <span className="flex items-center gap-1 text-bad">✗ Wrong</span>
-            <span className="flex items-center gap-1 text-ink-faint">— Skipped</span>
+            <span className="flex items-center gap-1 text-ink-faint">- Skipped</span>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
@@ -153,7 +153,7 @@ export default async function ResultDetailPage({
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <span className={`whitespace-nowrap ${skipped ? "text-ink-faint" : b.isCorrect ? "text-good" : "text-ink-soft"}`}>
-                      {skipped ? "— Skipped" : b.isCorrect ? "✓ Correct" : "Correct"}
+                      {skipped ? "- Skipped" : b.isCorrect ? "✓ Correct" : "Correct"}
                     </span>
                     <span className="rounded-md bg-good-soft px-2 py-1 font-bold text-good">
                       {b.correctAnswer}

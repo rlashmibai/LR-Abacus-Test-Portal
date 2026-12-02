@@ -32,7 +32,7 @@ function saveProgress(testId: string, progress: StoredProgress) {
   try {
     sessionStorage.setItem(STORAGE_PREFIX + testId, JSON.stringify(progress));
   } catch {
-    /* storage unavailable — ignore, in-memory state still works */
+    /* storage unavailable - ignore, in-memory state still works */
   }
 }
 

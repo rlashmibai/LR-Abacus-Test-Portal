@@ -3,8 +3,8 @@ import { encodeSession, SESSION_COOKIE, SESSION_COOKIE_OPTIONS } from "@/lib/aut
 import { nextGuestId } from "@/lib/store";
 import type { Student } from "@/lib/types";
 
-// Guest profiles are never written to the students table — they live
-// entirely inside the session cookie — but the id still comes from a
+// Guest profiles are never written to the students table - they live
+// entirely inside the session cookie - but the id still comes from a
 // persistent sequential counter (see nextGuestId), so the numbering
 // itself doubles as a rough count of how many guest sessions have
 // started, without storing any actual guest data.

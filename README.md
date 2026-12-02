@@ -39,22 +39,22 @@ This practice portal is completely free to use.
 
 ## Flow
 
-1. **[Dashboard](src/app/(portal)/dashboard/page.tsx)** — a student's stats
+1. **[Dashboard](src/app/(portal)/dashboard/page.tsx)** - a student's stats
    and a "Start Practice Test" call to action.
-2. **[Test setup](src/app/(portal)/test-setup/page.tsx)** — choose operation,
+2. **[Test setup](src/app/(portal)/test-setup/page.tsx)** - choose operation,
    digit size, length, and practice vs. exam mode.
-3. **[Instructions](src/app/(portal)/instructions/page.tsx)** — test rules;
+3. **[Instructions](src/app/(portal)/instructions/page.tsx)** - test rules;
    "Proceed to Test" creates a new test session
    ([`POST /api/tests`](src/app/api/tests/route.ts)) with a freshly generated
    question set.
-4. **[Online Test](src/app/test/[testId]/page.tsx)** — a live countdown timer
+4. **[Online Test](src/app/test/[testId]/page.tsx)** - a live countdown timer
    (exam mode only) and a question grid. Progress is mirrored to
    `sessionStorage` so an accidental refresh doesn't lose answers or reset the
    clock. The timer auto-submits when it hits zero.
-5. **[Results](src/app/(portal)/results/[resultId]/page.tsx)** — score ring,
+5. **[Results](src/app/(portal)/results/[resultId]/page.tsx)** - score ring,
    answered/unanswered/correct stats, and a full per-question answer review.
 6. **[Achievements](src/app/(portal)/achievements/page.tsx)** and
-   **[Certificate](src/app/(portal)/certificate/page.tsx)** — badges earned
+   **[Certificate](src/app/(portal)/certificate/page.tsx)** - badges earned
    from a student's result history, and a printable certificate once any
    badge is earned.
 

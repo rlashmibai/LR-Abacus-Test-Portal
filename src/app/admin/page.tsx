@@ -301,7 +301,7 @@ export default async function AdminPage({
                   {studentCountByCenter.get(c.id) ?? 0}
                 </td>
                 <td data-label="Registered" className={`py-2.5 text-ink-soft ${stackedMd.cell}`}>
-                  {c.createdAt ? formatDateOnly(c.createdAt) : "—"}
+                  {c.createdAt ? formatDateOnly(c.createdAt) : "-"}
                 </td>
               </tr>
             ))}
@@ -330,7 +330,7 @@ export default async function AdminPage({
                 <td data-label="Name" className={`py-2.5 pr-4 font-medium text-ink ${stackedMd.cell}`}>{s.name}</td>
                 <td data-label="User ID" className={`py-2.5 pr-4 text-ink-soft ${stackedMd.cell}`}>{s.userId}</td>
                 <td data-label="Registered" className={`py-2.5 text-ink-soft ${stackedMd.cell}`}>
-                  {s.createdAt ? formatDateOnly(s.createdAt) : "—"}
+                  {s.createdAt ? formatDateOnly(s.createdAt) : "-"}
                 </td>
               </tr>
             ))}
