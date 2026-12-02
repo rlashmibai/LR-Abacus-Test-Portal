@@ -139,19 +139,19 @@ const SHOWCASE = [
       "A clear scorecard sums up how you did - how many questions you answered, how many you got right, and how long the whole test took.",
   },
   {
-    src: "/images/showcase/results-summary.png",
+    src: "/images/showcase/results-summary-v2.png",
     alt: "Screenshot of the results history table listing every past test",
     caption:
       "Every test is saved automatically, so you can look back anytime and see how you've been doing across every attempt.",
   },
   {
-    src: "/images/showcase/score-trend.png",
+    src: "/images/showcase/score-trend-v2.png",
     alt: "Screenshot of the score progress chart plotted across every test taken",
     caption:
       "A score trend chart plots every test's percentage over time, so you can watch accuracy climb test after test.",
   },
   {
-    src: "/images/showcase/speed-trend.png",
+    src: "/images/showcase/speed-trend-v2.png",
     alt: "Screenshot of the speed progress chart plotted across every test taken",
     caption:
       "A matching speed trend chart tracks how long each test takes, so getting faster is just as visible as getting more accurate.",
