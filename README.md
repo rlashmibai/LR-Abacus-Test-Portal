@@ -7,7 +7,6 @@ I originally created this practice portal for my son, who is learning abacus and
 🌐 **Practice Online:** [Abacus Practice Test](https://abacus-test-portal-lr.netlify.app)
 
 👩‍💻 **Created by:** Lashmi Bai Ravindrapandian
-🏫 **LR Virtual Classroom:** https://lrvirtualclassroom.co.in/
 💻 **GitHub:** https://github.com/rlashmibai
 
 ### Why I Created This

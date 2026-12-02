@@ -109,15 +109,14 @@ export default function Sidebar({
           <Info size={18} />
           About Us
         </Link>
-        <a
-          href="https://lrvirtualclassroom.co.in/contact/"
-          target="_blank"
-          rel="noopener noreferrer"
+        <Link
+          href="/contact"
+          onClick={onClose}
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-paper px-4 py-3 text-sm font-semibold text-brand hover:bg-brand-soft"
         >
           <HelpCircle size={18} />
           Need Help?
-        </a>
+        </Link>
       </div>
     </div>
   );
