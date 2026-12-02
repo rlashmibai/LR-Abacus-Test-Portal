@@ -1,3 +1,5 @@
+import { createHmac } from "crypto";
+
 /** Who a homepage view was by. "you" and "claude" come from a signed marker
  * (see auth.ts), "bot" from the browser type, everything else is "visitor". */
 export type ViewerKind = "you" | "claude" | "visitor" | "bot";
@@ -70,4 +72,35 @@ export function classifySource(referer: string | null | undefined, ownHosts: str
     if (pattern.test(host)) return label;
   }
   return host.slice(0, 60);
+}
+
+/** Today's date in India (YYYY-MM-DD) - the day the admin graph buckets by. */
+export function istDay(date: Date = new Date()): string {
+  return date.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+}
+
+/** The visitor's network address as the host reports it. Used only to make the
+ * scrambled daily ID below - it is never stored. */
+export function clientAddress(headers: Headers): string {
+  return (
+    headers.get("x-nf-client-connection-ip") ??
+    headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    headers.get("x-real-ip") ??
+    "unknown"
+  );
+}
+
+/** An anonymous ID that is the same for the same visitor on the same day and
+ * different on every other day. It is a one-way scramble of address + browser
+ * type + the day, keyed with a secret, so it can not be turned back into the
+ * address and can not follow anyone from one day to the next. */
+export function dailyVisitorHash(
+  address: string,
+  userAgent: string,
+  secret: string | undefined,
+  day: string
+): string | undefined {
+  if (!secret) return undefined;
+  const dayKey = createHmac("sha256", secret).update(`visitor-day:${day}`).digest();
+  return createHmac("sha256", dayKey).update(`${address}|${userAgent}`).digest("hex").slice(0, 32);
 }

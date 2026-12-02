@@ -10,13 +10,21 @@ import {
   Eye,
   Building2,
 } from "lucide-react";
-import { getStudents, getResults, getCounterValue, getPageViews, getCenters } from "@/lib/store";
+import {
+  getStudents,
+  getResults,
+  getCounterValue,
+  getPageViews,
+  getCenters,
+  getDailyVisitors,
+} from "@/lib/store";
 import { computeAdminStats } from "@/lib/adminStats";
 import { BRAND_NAME } from "@/lib/brand";
 import StatCard from "@/components/dashboard/StatCard";
 import BreakdownCard from "@/components/dashboard/BreakdownCard";
 import Row from "@/components/dashboard/Row";
 import ChartSection from "@/components/dashboard/ChartSection";
+import DailyVisitorsChart from "@/components/dashboard/DailyVisitorsChart";
 import TableSection from "@/components/dashboard/TableSection";
 import Pagination from "@/components/dashboard/Pagination";
 import EmptyNote from "@/components/dashboard/EmptyNote";
@@ -71,13 +79,21 @@ export default async function AdminPage({
 }: {
   searchParams: Promise<{ page?: string; viewsPage?: string }>;
 }) {
-  const [students, results, guestSessionCount, pageViews, centers, { page, viewsPage }] =
-    await Promise.all([
+  const [
+    students,
+    results,
+    guestSessionCount,
+    pageViews,
+    centers,
+    dailyVisitors,
+    { page, viewsPage },
+  ] = await Promise.all([
       getStudents(),
       getResults(),
       getCounterValue("guest"),
       getPageViews(),
       getCenters(),
+      getDailyVisitors(30),
       searchParams,
     ]);
   const stats = computeAdminStats(students, results, guestSessionCount);
@@ -94,6 +110,9 @@ export default async function AdminPage({
     (currentPage - 1) * PAGE_SIZE,
     currentPage * PAGE_SIZE
   );
+
+  const uniqueVisitorTotal = dailyVisitors.reduce((n, d) => n + d.visitors, 0);
+  const visitorViewTotal = dailyVisitors.reduce((n, d) => n + d.views, 0);
 
   const viewsTotalPages = Math.max(1, Math.ceil(pageViews.length / PAGE_SIZE));
   const viewsCurrentPage = Math.min(viewsTotalPages, Math.max(1, Number(viewsPage) || 1));
@@ -144,6 +163,25 @@ export default async function AdminPage({
           <Row label="Completed" value={String(stats.byStatus.Completed)} />
           <Row label="Auto-Submitted" value={String(stats.byStatus["Auto-Submitted"])} />
         </BreakdownCard>
+      </section>
+
+      {/* Unique visitors per day (homepage) */}
+      <section className="rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-line md:p-8">
+        <h3 className="font-display text-lg font-semibold text-ink">Visitors Per Day</h3>
+        <p className="mb-3 text-sm text-ink-soft">
+          Last 30 days of homepage visitors, by India date. Bars are unique visitors (one person
+          counts once a day, however many times they load the page); the line is their total page
+          views. Bots, you and Claude are not counted, and days before this graph was added show 0.
+        </p>
+        <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs font-semibold text-ink-soft">
+          <span className="flex items-center gap-1.5">
+            <span className="h-3 w-3 rounded-sm bg-brand" /> Unique visitors ({uniqueVisitorTotal} visitor-days)
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="h-0.5 w-4 bg-gold" /> Total views ({visitorViewTotal})
+          </span>
+        </div>
+        <DailyVisitorsChart data={dailyVisitors} />
       </section>
 
       {/* Trend charts */}

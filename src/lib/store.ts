@@ -2,6 +2,7 @@ import { promises as fs } from "fs";
 import path from "path";
 import { randomBytes } from "crypto";
 import type { Student, TestSession, TestResult, Center, TestLink } from "./types";
+import { istDay } from "./visitor";
 import {
   isDbConfigured,
   dbGetStudents,
@@ -18,6 +19,7 @@ import {
   dbGetCounter,
   dbLogPageView,
   dbGetPageViews,
+  dbGetDailyVisitors,
   dbCreateCenter,
   dbGetCenter,
   dbGetCenters,
@@ -39,6 +41,7 @@ export interface PageView {
   country?: string;
   source?: string; // site the visit came from ("LinkedIn", "Direct", ...) - a name only, never a full address
   viewer?: string; // "you" | "claude" | "visitor" | "bot"
+  visitorHash?: string; // anonymous per-day ID, only for real visitors - see dailyVisitorHash
 }
 
 // Local JSON files are used when no database is configured (e.g. local
@@ -157,7 +160,13 @@ async function fileInsertStudents(newStudents: Student[]): Promise<number> {
 
 async function fileLogPageView(
   id: string,
-  location: { city?: string; country?: string; source?: string; viewer?: string }
+  location: {
+    city?: string;
+    country?: string;
+    source?: string;
+    viewer?: string;
+    visitorHash?: string;
+  }
 ): Promise<void> {
   await ensureDirs();
   const views = await readJson<PageView[]>(PAGE_VIEWS_FILE, []);
@@ -268,10 +277,52 @@ export async function getCounterValue(name: string): Promise<number> {
  * dashboard can list individual visits with a real date/time - not
  * just a running total. */
 export async function logPageView(
-  location: { city?: string; country?: string; source?: string; viewer?: string } = {}
+  location: {
+    city?: string;
+    country?: string;
+    source?: string;
+    viewer?: string;
+    visitorHash?: string;
+  } = {}
 ): Promise<void> {
   const id = newId("view_");
   return isDbConfigured() ? dbLogPageView(id, location) : fileLogPageView(id, location);
+}
+
+export interface DailyVisitors {
+  day: string; // YYYY-MM-DD, India time
+  visitors: number; // distinct visitors that day
+  views: number; // total homepage views by those visitors that day
+}
+
+/** The last `days` days (oldest first, today last), one entry per day with
+ * zeros filled in. Only real visitors count - bots, you and Claude do not. */
+export async function getDailyVisitors(days = 30): Promise<DailyVisitors[]> {
+  let found: { day: string; visitors: number; views: number }[];
+  if (isDbConfigured()) {
+    found = await dbGetDailyVisitors(days);
+  } else {
+    const perDay = new Map<string, { hashes: Set<string>; views: number }>();
+    for (const v of await fileGetPageViews()) {
+      if (!v.visitorHash) continue;
+      const day = istDay(new Date(v.viewedAt));
+      const entry = perDay.get(day) ?? { hashes: new Set<string>(), views: 0 };
+      entry.hashes.add(v.visitorHash);
+      entry.views++;
+      perDay.set(day, entry);
+    }
+    found = [...perDay].map(([day, e]) => ({ day, visitors: e.hashes.size, views: e.views }));
+  }
+
+  const byDay = new Map(found.map((r) => [r.day, r]));
+  const [y, m, d] = istDay().split("-").map(Number);
+  const out: DailyVisitors[] = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const day = new Date(Date.UTC(y, m - 1, d - i)).toISOString().slice(0, 10);
+    const hit = byDay.get(day);
+    out.push({ day, visitors: hit?.visitors ?? 0, views: hit?.views ?? 0 });
+  }
+  return out;
 }
 
 export async function getPageViews(): Promise<PageView[]> {

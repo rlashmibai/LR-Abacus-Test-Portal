@@ -101,7 +101,10 @@ function ensureSchema(): Promise<void> {
       // Where the visit came from (a site name only) and who it was by
       // (you / Claude / visitor / bot) - see src/lib/visitor.ts.
       await sql`ALTER TABLE page_views ADD COLUMN IF NOT EXISTS source TEXT`
-      await sql`ALTER TABLE page_views ADD COLUMN IF NOT EXISTS viewer TEXT`;
+      await sql`ALTER TABLE page_views ADD COLUMN IF NOT EXISTS viewer TEXT`
+      // A one-way daily scramble used only to count unique visitors per day
+      // (see dailyVisitorHash in src/lib/visitor.ts) - not an address.
+      await sql`ALTER TABLE page_views ADD COLUMN IF NOT EXISTS visitor_hash TEXT`;
       await sql`
         CREATE TABLE IF NOT EXISTS centers (
           id TEXT PRIMARY KEY,
@@ -477,14 +480,41 @@ export async function dbGetCounter(name: string): Promise<number> {
  * total) so the admin dashboard can show a real date/time per visit. */
 export async function dbLogPageView(
   id: string,
-  info: { city?: string; country?: string; source?: string; viewer?: string } = {}
+  info: {
+    city?: string;
+    country?: string;
+    source?: string;
+    viewer?: string;
+    visitorHash?: string;
+  } = {}
 ): Promise<void> {
   await ensureSchema();
   const sql = getSql();
   await sql`
-    INSERT INTO page_views (id, city, country, source, viewer)
-    VALUES (${id}, ${info.city ?? null}, ${info.country ?? null}, ${info.source ?? null}, ${info.viewer ?? null})
+    INSERT INTO page_views (id, city, country, source, viewer, visitor_hash)
+    VALUES (${id}, ${info.city ?? null}, ${info.country ?? null}, ${info.source ?? null}, ${info.viewer ?? null}, ${info.visitorHash ?? null})
   `;
+}
+
+/** Per India-calendar day: distinct visitors and total views, counting only
+ * views that carry a daily visitor ID (real visitors, not bots/you/Claude).
+ * Days with nothing are left out - the caller fills the gaps. */
+export async function dbGetDailyVisitors(
+  days: number
+): Promise<{ day: string; visitors: number; views: number }[]> {
+  await ensureSchema();
+  const sql = getSql();
+  const rows = (await sql`
+    SELECT to_char((viewed_at AT TIME ZONE 'Asia/Kolkata')::date, 'YYYY-MM-DD') AS day,
+           COUNT(DISTINCT visitor_hash)::int AS visitors,
+           COUNT(*)::int AS views
+    FROM page_views
+    WHERE visitor_hash IS NOT NULL
+      AND viewed_at >= now() - make_interval(days => ${days + 1})
+    GROUP BY 1
+    ORDER BY 1
+  `) as unknown as { day: string; visitors: number; views: number }[];
+  return rows;
 }
 
 export async function dbGetPageViews(): Promise<

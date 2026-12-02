@@ -19,7 +19,13 @@ import { getSessionStudent, readWho, WHO_COOKIE } from "@/lib/auth";
 import { headers, cookies } from "next/headers";
 import { logPageView } from "@/lib/store";
 import { getVisitorLocation } from "@/lib/geo";
-import { classifySource, classifyViewer } from "@/lib/visitor";
+import {
+  classifySource,
+  classifyViewer,
+  clientAddress,
+  dailyVisitorHash,
+  istDay,
+} from "@/lib/visitor";
 import { pickQuote } from "@/lib/quotes";
 import { BRAND_NAME, BRAND_SHORT } from "@/lib/brand";
 import GuestCtaButton from "@/components/GuestCtaButton";
@@ -278,14 +284,25 @@ export default async function Home() {
     const ownHosts = [reqHeaders.get("host"), reqHeaders.get("x-forwarded-host")].filter(
       (h): h is string => Boolean(h)
     );
+    const viewer = classifyViewer({
+      marker: readWho((await cookies()).get(WHO_COOKIE)?.value),
+      isAdminSignedIn,
+      userAgent: reqHeaders.get("user-agent"),
+    });
     await logPageView({
       ...getVisitorLocation(reqHeaders),
       source: classifySource(reqHeaders.get("referer"), ownHosts),
-      viewer: classifyViewer({
-        marker: readWho((await cookies()).get(WHO_COOKIE)?.value),
-        isAdminSignedIn,
-        userAgent: reqHeaders.get("user-agent"),
-      }),
+      viewer,
+      // Only real visitors get a daily anonymous ID, for the unique-visitor graph.
+      visitorHash:
+        viewer === "visitor"
+          ? dailyVisitorHash(
+              clientAddress(reqHeaders),
+              reqHeaders.get("user-agent") ?? "",
+              process.env.SESSION_SECRET,
+              istDay()
+            )
+          : undefined,
     }).catch(() => {});
   }
 
