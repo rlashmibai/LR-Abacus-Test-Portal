@@ -15,7 +15,6 @@ export default function ChangePasswordForm({
 }) {
   const router = useRouter();
   const [userId, setUserId] = useState(prefillUserId);
-  const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [loading, setLoading] = useState(false);
@@ -36,7 +35,7 @@ export default function ChangePasswordForm({
       const res = await fetch("/api/auth/change-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId, currentPassword, newPassword }),
+        body: JSON.stringify({ userId, newPassword }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -60,7 +59,7 @@ export default function ChangePasswordForm({
           </div>
           <h1 className="font-display text-xl font-semibold text-ink">Password Updated</h1>
           <p className="mt-2 text-sm text-ink-soft">
-            Your password has been changed successfully.
+            Your password has been changed. Sign in with your new password.
           </p>
           <button
             onClick={() => router.push("/login")}
@@ -71,9 +70,9 @@ export default function ChangePasswordForm({
         </div>
       ) : (
         <>
-          <h1 className="font-display text-2xl font-semibold text-ink">Change Password</h1>
+          <h1 className="font-display text-2xl font-semibold text-ink">Reset Password</h1>
           <p className="mt-2 text-sm text-ink-soft">
-            Enter your User ID and current password to set a new one.
+            Enter your User ID and choose a new password - no need for your old one.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -83,17 +82,6 @@ export default function ChangePasswordForm({
                 value={userId}
                 onChange={(e) => setUserId(e.target.value)}
                 placeholder="e.g. XGDEMOL3001"
-                className="w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand-soft"
-              />
-            </Field>
-
-            <Field label="Current Password">
-              <input
-                required
-                type="password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                placeholder="Enter current password"
                 className="w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand-soft"
               />
             </Field>
