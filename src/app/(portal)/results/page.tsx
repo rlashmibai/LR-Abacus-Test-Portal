@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { getResults } from "@/lib/store";
+import { getResultsByStudentId } from "@/lib/store";
 import { requireSessionOrRedirect } from "@/lib/auth";
 import AbacusIllustration from "@/components/AbacusIllustration";
 import { stackedLg } from "@/components/dashboard/stackedTable";
@@ -14,8 +14,7 @@ function formatDate(iso: string) {
 
 export default async function ResultsPage() {
   const student = await requireSessionOrRedirect();
-  const all = await getResults();
-  const results = all.filter((r) => r.studentId === student?.id);
+  const results = await getResultsByStudentId(student.id);
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">

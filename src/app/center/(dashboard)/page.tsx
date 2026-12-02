@@ -9,7 +9,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { requireCenterSessionOrRedirect } from "@/lib/auth";
-import { getStudentsByCenterId, getResults } from "@/lib/store";
+import { getStudentsByCenterId, getResultsByStudentIds } from "@/lib/store";
 import { computeAdminStats } from "@/lib/adminStats";
 import StatCard from "@/components/dashboard/StatCard";
 import BreakdownCard from "@/components/dashboard/BreakdownCard";
@@ -65,8 +65,7 @@ export default async function CenterPage({
   const selected = roster.find((s) => s.id === student);
   const scopeStudents = selected ? [selected] : roster;
   const scopeIds = new Set(scopeStudents.map((s) => s.id));
-  const allResults = await getResults();
-  const scopedResults = allResults.filter((r) => scopeIds.has(r.studentId));
+  const scopedResults = await getResultsByStudentIds([...scopeIds]);
   const scopeLabel = selected ? selected.name : "your students";
 
   // A center has no guest-session concept of its own, unlike the

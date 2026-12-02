@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FileText, Clock, ListChecks, Award, ArrowRight, Flame } from "lucide-react";
-import { getResults } from "@/lib/store";
+import { getResultsByStudentId } from "@/lib/store";
 import { requireSessionOrRedirect } from "@/lib/auth";
 import AbacusIllustration from "@/components/AbacusIllustration";
 import { pickQuote, todaySeed } from "@/lib/quotes";
@@ -14,8 +14,7 @@ const TOTAL_MARKS = 100;
 
 export default async function DashboardPage() {
   const student = await requireSessionOrRedirect();
-  const results = await getResults();
-  const studentResults = results.filter((r) => r.studentId === student.id);
+  const studentResults = await getResultsByStudentId(student.id);
   const lastResult = studentResults[0];
   const streak = computeStreakInfo(studentResults);
 

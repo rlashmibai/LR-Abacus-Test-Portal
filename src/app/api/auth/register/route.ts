@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isUserIdTaken, getStudents, saveStudents, nextStudentId } from "@/lib/store";
+import { isUserIdTaken, saveStudent, nextStudentId } from "@/lib/store";
 import {
   encodeSession,
   hashPassword,
@@ -44,9 +44,7 @@ export async function POST(req: NextRequest) {
     passwordHash: hashPassword(password),
   };
 
-  const students = await getStudents();
-  students.push(student);
-  await saveStudents(students);
+  await saveStudent(student);
 
   const res = NextResponse.json({ ok: true });
   res.cookies.set(

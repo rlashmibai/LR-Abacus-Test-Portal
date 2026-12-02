@@ -1,14 +1,12 @@
 import { TrendingUp, Gauge, BarChart3 } from "lucide-react";
 import { requireSessionOrRedirect } from "@/lib/auth";
-import { getResults } from "@/lib/store";
+import { getResultsByStudentId } from "@/lib/store";
 import TrendChart from "@/components/TrendChart";
 import AbacusIllustration from "@/components/AbacusIllustration";
 
 export default async function ProgressPage() {
   const student = await requireSessionOrRedirect();
-  const allResults = await getResults();
-  const results = [...allResults]
-    .filter((r) => r.studentId === student.id)
+  const results = (await getResultsByStudentId(student.id))
     .sort((a, b) => new Date(a.submittedAt).getTime() - new Date(b.submittedAt).getTime());
 
   if (results.length === 0) {

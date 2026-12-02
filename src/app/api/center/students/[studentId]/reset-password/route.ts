@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getStudent, getStudents, saveStudents } from "@/lib/store";
+import { getStudent, saveStudent } from "@/lib/store";
 import { getSessionCenter, hashPassword, encryptPassword } from "@/lib/auth";
 
 export async function POST(
@@ -29,17 +29,11 @@ export async function POST(
     return NextResponse.json({ error: "Student not found" }, { status: 404 });
   }
 
-  const students = await getStudents();
-  const idx = students.findIndex((s) => s.id === student.id);
-  if (idx === -1) {
-    return NextResponse.json({ error: "Student not found" }, { status: 404 });
-  }
-  students[idx] = {
-    ...students[idx],
+  await saveStudent({
+    ...student,
     passwordHash: hashPassword(password),
     passwordEnc: encryptPassword(password), // so the credentials sheet shows the new one
-  };
-  await saveStudents(students);
+  });
 
   return NextResponse.json({ ok: true });
 }

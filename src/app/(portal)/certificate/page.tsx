@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Award } from "lucide-react";
 import { requireSessionOrRedirect } from "@/lib/auth";
-import { getResults } from "@/lib/store";
+import { getResultsByStudentId } from "@/lib/store";
 import { computeAchievements, hasAnyMilestone } from "@/lib/achievements";
 import { BRAND_NAME } from "@/lib/brand";
 import AbacusIllustration from "@/components/AbacusIllustration";
@@ -9,8 +9,7 @@ import PrintButton from "@/components/PrintButton";
 
 export default async function CertificatePage() {
   const student = await requireSessionOrRedirect();
-  const allResults = await getResults();
-  const results = allResults.filter((r) => r.studentId === student.id);
+  const results = await getResultsByStudentId(student.id);
   const achievements = computeAchievements(results);
 
   if (!hasAnyMilestone(achievements)) {

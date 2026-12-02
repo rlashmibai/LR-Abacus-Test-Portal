@@ -1,5 +1,5 @@
 import { requireCenterSessionOrRedirect } from "@/lib/auth";
-import { getTestLinksByCenterId, getResults } from "@/lib/store";
+import { getTestLinksByCenterId, getStudentsByCenterId, getResultsByStudentIds } from "@/lib/store";
 import { LEVELS, describeSection } from "@/lib/levels";
 import TestLinkManager from "@/components/TestLinkManager";
 
@@ -11,10 +11,11 @@ export default async function CenterTestsPage({
   const center = await requireCenterSessionOrRedirect();
   const { notice } = await searchParams;
 
-  const [links, results] = await Promise.all([
+  const [links, roster] = await Promise.all([
     getTestLinksByCenterId(center.id),
-    getResults(),
+    getStudentsByCenterId(center.id),
   ]);
+  const results = await getResultsByStudentIds(roster.map((s) => s.id));
 
   // How many tests students have submitted through each link.
   const attempts = new Map<string, number>();

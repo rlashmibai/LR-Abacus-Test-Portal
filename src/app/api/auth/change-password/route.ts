@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getStudents, saveStudents } from "@/lib/store";
+import { getStudent, saveStudent } from "@/lib/store";
 import { hashPassword } from "@/lib/auth";
 
 // "Forgot password": a student gives their User ID and a new password - no
@@ -32,11 +32,9 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const students = await getStudents();
-  const needle = userId.toLowerCase();
-  const idx = students.findIndex((s) => s.userId.toLowerCase() === needle);
+  const existing = await getStudent(userId);
 
-  if (idx === -1) {
+  if (!existing || existing.userId.toLowerCase() !== userId.toLowerCase()) {
     return NextResponse.json(
       { error: "No account found with that User ID." },
       { status: 404 }
@@ -45,12 +43,11 @@ export async function POST(req: NextRequest) {
 
   // The student chose this password, so any recoverable copy a centre kept
   // for its credentials sheet is now wrong - drop it.
-  students[idx] = {
-    ...students[idx],
+  await saveStudent({
+    ...existing,
     passwordHash: hashPassword(newPassword),
     passwordEnc: undefined,
-  };
-  await saveStudents(students);
+  });
 
   return NextResponse.json({ ok: true });
 }

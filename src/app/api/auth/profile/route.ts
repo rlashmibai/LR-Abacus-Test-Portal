@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionStudent } from "@/lib/auth";
-import { getStudents, saveStudents } from "@/lib/store";
+import { getStudent, saveStudent } from "@/lib/store";
 
 export async function POST(req: NextRequest) {
   const student = await getSessionStudent();
@@ -22,18 +22,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Name is required." }, { status: 400 });
   }
 
-  const students = await getStudents();
-  const idx = students.findIndex((s) => s.id === student.id);
-  if (idx === -1) {
+  const existing = await getStudent(student.id);
+  if (!existing) {
     return NextResponse.json({ error: "Account not found." }, { status: 404 });
   }
 
-  students[idx] = {
-    ...students[idx],
+  await saveStudent({
+    ...existing,
     name,
-    centerName: centerName || students[idx].centerName,
-  };
-  await saveStudents(students);
+    centerName: centerName || existing.centerName,
+  });
 
   return NextResponse.json({ ok: true });
 }

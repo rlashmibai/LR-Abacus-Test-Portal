@@ -80,6 +80,9 @@ function ensureSchema(): Promise<void> {
         )
       `;
       await sql`
+        CREATE INDEX IF NOT EXISTS results_student_idx ON results (student_id, submitted_at DESC)
+      `;
+      await sql`
         CREATE TABLE IF NOT EXISTS counters (
           name TEXT PRIMARY KEY,
           value INTEGER NOT NULL DEFAULT 0
@@ -199,6 +202,25 @@ export async function dbSaveStudents(students: Student[]): Promise<void> {
         center_id = EXCLUDED.center_id
     `;
   }
+}
+
+/** Inserts or updates ONE student - a single query, instead of rewriting the
+ * whole table the way dbSaveStudents does. */
+export async function dbSaveStudent(s: Student): Promise<void> {
+  await ensureSchema();
+  const sql = getSql();
+  await sql`
+    INSERT INTO students (id, user_id, name, center_name, level, password_hash, password_enc, center_id)
+    VALUES (${s.id}, ${s.userId}, ${s.name}, ${s.centerName}, ${s.level}, ${s.passwordHash ?? null}, ${s.passwordEnc ?? null}, ${s.centerId ?? null})
+    ON CONFLICT (id) DO UPDATE SET
+      user_id = EXCLUDED.user_id,
+      name = EXCLUDED.name,
+      center_name = EXCLUDED.center_name,
+      level = EXCLUDED.level,
+      password_hash = EXCLUDED.password_hash,
+      password_enc = EXCLUDED.password_enc,
+      center_id = EXCLUDED.center_id
+  `;
 }
 
 /** Sets the sign-in password (hash) and its recoverable copy for many of one
@@ -396,6 +418,18 @@ export async function dbGetResults(): Promise<TestResult[]> {
   const sql = getSql();
   const rows = (await sql`
     SELECT data FROM results ORDER BY submitted_at DESC
+  `) as unknown as { data: TestResult }[];
+  return rows.map((r) => r.data);
+}
+
+/** Only the given students' results, newest first - so a page never has to
+ * load everyone's. */
+export async function dbGetResultsByStudentIds(studentIds: string[]): Promise<TestResult[]> {
+  if (studentIds.length === 0) return [];
+  await ensureSchema();
+  const sql = getSql();
+  const rows = (await sql`
+    SELECT data FROM results WHERE student_id = ANY(${studentIds}::text[]) ORDER BY submitted_at DESC
   `) as unknown as { data: TestResult }[];
   return rows.map((r) => r.data);
 }

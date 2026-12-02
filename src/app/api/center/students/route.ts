@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   isUserIdTaken,
-  getStudents,
-  saveStudents,
+  saveStudent,
   getStudentsByCenterId,
   nextStudentId,
   ensureTestLink,
@@ -86,9 +85,7 @@ export async function POST(req: NextRequest) {
     passwordEnc: encryptPassword(password),
   };
 
-  const students = await getStudents();
-  students.push(student);
-  await saveStudents(students);
+  await saveStudent(student);
 
   // Every level the centre uses gets its test link automatically.
   await ensureTestLink(center.id, level, DEFAULT_LINK_MODE, DEFAULT_LINK_QUESTIONS);

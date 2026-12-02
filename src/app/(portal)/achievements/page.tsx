@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { Lock, FileBadge, ArrowRight } from "lucide-react";
 import { requireSessionOrRedirect } from "@/lib/auth";
-import { getResults } from "@/lib/store";
+import { getResultsByStudentId } from "@/lib/store";
 import { computeAchievements, hasAnyMilestone } from "@/lib/achievements";
 
 export default async function AchievementsPage() {
   const student = await requireSessionOrRedirect();
-  const allResults = await getResults();
-  const results = allResults.filter((r) => r.studentId === student.id);
+  const results = await getResultsByStudentId(student.id);
   const achievements = computeAchievements(results);
   const earnedCount = achievements.filter((a) => a.earned).length;
 

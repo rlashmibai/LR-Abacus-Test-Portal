@@ -7,9 +7,11 @@ import {
   dbGetStudents,
   dbGetStudent,
   dbSaveStudents,
+  dbSaveStudent,
   dbSaveSession,
   dbGetSession,
   dbGetResults,
+  dbGetResultsByStudentIds,
   dbGetResult,
   dbSaveResult,
   dbNextCounter,
@@ -203,6 +205,17 @@ export async function saveStudents(students: Student[]): Promise<void> {
   return isDbConfigured() ? dbSaveStudents(students) : fileSaveStudents(students);
 }
 
+/** Saves ONE student (new or changed) without touching anyone else's row.
+ * Prefer this to getStudents() + saveStudents(everyone). */
+export async function saveStudent(student: Student): Promise<void> {
+  if (isDbConfigured()) return dbSaveStudent(student);
+  const students = await fileGetStudents();
+  const idx = students.findIndex((s) => s.id === student.id);
+  if (idx === -1) students.push(student);
+  else students[idx] = student;
+  await fileSaveStudents(students);
+}
+
 export async function saveSession(session: TestSession): Promise<void> {
   return isDbConfigured() ? dbSaveSession(session) : fileSaveSession(session);
 }
@@ -213,6 +226,18 @@ export async function getSession(id: string): Promise<TestSession | undefined> {
 
 export async function getResults(): Promise<TestResult[]> {
   return isDbConfigured() ? dbGetResults() : fileGetResults();
+}
+
+/** One student's results, newest first - loads only their rows. */
+export async function getResultsByStudentId(studentId: string): Promise<TestResult[]> {
+  return getResultsByStudentIds([studentId]);
+}
+
+/** Results for just these students, newest first. */
+export async function getResultsByStudentIds(studentIds: string[]): Promise<TestResult[]> {
+  if (isDbConfigured()) return dbGetResultsByStudentIds(studentIds);
+  const ids = new Set(studentIds);
+  return (await fileGetResults()).filter((r) => ids.has(r.studentId));
 }
 
 export async function getResult(id: string): Promise<TestResult | undefined> {
