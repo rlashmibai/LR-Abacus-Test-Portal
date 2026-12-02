@@ -40,8 +40,14 @@ export default function ContactForm() {
       name,
       email,
       message,
-      _subject: `LR Abacus Practice Test: feedback from ${name}`,
+      _subject: `New message from ${name} - LR Abacus Practice Test`,
+      // FormSubmit's labelled "table" layout: one row per field, easier to
+      // read than the default plain list.
+      _template: "table",
     });
+    // So "Reply" in the inbox goes straight to the sender (the email box is
+    // optional, so only set it when they filled it in).
+    if (email) params.set("_replyto", email);
 
     try {
       const res = await fetch(FORMSUBMIT_ENDPOINT, {
