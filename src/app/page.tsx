@@ -15,10 +15,11 @@ import {
   Rows3,
   Monitor,
 } from "lucide-react";
-import { getSessionStudent } from "@/lib/auth";
-import { headers } from "next/headers";
+import { getSessionStudent, readWho, WHO_COOKIE } from "@/lib/auth";
+import { headers, cookies } from "next/headers";
 import { logPageView } from "@/lib/store";
 import { getVisitorLocation } from "@/lib/geo";
+import { classifySource, classifyViewer } from "@/lib/visitor";
 import { pickQuote } from "@/lib/quotes";
 import { BRAND_NAME, BRAND_SHORT } from "@/lib/brand";
 import GuestCtaButton from "@/components/GuestCtaButton";
@@ -265,7 +266,28 @@ export default async function Home() {
   // serverless function can be frozen right after the response is sent,
   // which would silently drop an un-awaited write; errors are swallowed
   // so this never breaks the homepage itself.
-  await logPageView(getVisitorLocation(await headers())).catch(() => {});
+  // Also notes where the visit came from (a site name only) and whether it was
+  // you, Claude, a bot or a visitor - see src/lib/visitor.ts. Browsers asking
+  // ahead of time (link prefetch) aren't real views, so they aren't logged.
+  const reqHeaders = await headers();
+  if (reqHeaders.get("next-router-prefetch") !== "1" && reqHeaders.get("purpose") !== "prefetch") {
+    const adminUserId = process.env.ADMIN_USER_ID;
+    const isAdminSignedIn =
+      Boolean(student && !student.isGuest && adminUserId) &&
+      student!.userId.toLowerCase() === adminUserId!.toLowerCase();
+    const ownHosts = [reqHeaders.get("host"), reqHeaders.get("x-forwarded-host")].filter(
+      (h): h is string => Boolean(h)
+    );
+    await logPageView({
+      ...getVisitorLocation(reqHeaders),
+      source: classifySource(reqHeaders.get("referer"), ownHosts),
+      viewer: classifyViewer({
+        marker: readWho((await cookies()).get(WHO_COOKIE)?.value),
+        isAdminSignedIn,
+        userAgent: reqHeaders.get("user-agent"),
+      }),
+    }).catch(() => {});
+  }
 
   return (
     <div className="min-h-screen bg-paper">

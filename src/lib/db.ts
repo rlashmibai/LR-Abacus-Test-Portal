@@ -97,7 +97,11 @@ function ensureSchema(): Promise<void> {
       // Approximate place of each homepage view (city/country only - never
       // the visitor's network address). Older rows simply have none.
       await sql`ALTER TABLE page_views ADD COLUMN IF NOT EXISTS city TEXT`;
-      await sql`ALTER TABLE page_views ADD COLUMN IF NOT EXISTS country TEXT`;
+      await sql`ALTER TABLE page_views ADD COLUMN IF NOT EXISTS country TEXT`
+      // Where the visit came from (a site name only) and who it was by
+      // (you / Claude / visitor / bot) - see src/lib/visitor.ts.
+      await sql`ALTER TABLE page_views ADD COLUMN IF NOT EXISTS source TEXT`
+      await sql`ALTER TABLE page_views ADD COLUMN IF NOT EXISTS viewer TEXT`;
       await sql`
         CREATE TABLE IF NOT EXISTS centers (
           id TEXT PRIMARY KEY,
@@ -473,29 +477,45 @@ export async function dbGetCounter(name: string): Promise<number> {
  * total) so the admin dashboard can show a real date/time per visit. */
 export async function dbLogPageView(
   id: string,
-  location: { city?: string; country?: string } = {}
+  info: { city?: string; country?: string; source?: string; viewer?: string } = {}
 ): Promise<void> {
   await ensureSchema();
   const sql = getSql();
   await sql`
-    INSERT INTO page_views (id, city, country)
-    VALUES (${id}, ${location.city ?? null}, ${location.country ?? null})
+    INSERT INTO page_views (id, city, country, source, viewer)
+    VALUES (${id}, ${info.city ?? null}, ${info.country ?? null}, ${info.source ?? null}, ${info.viewer ?? null})
   `;
 }
 
 export async function dbGetPageViews(): Promise<
-  { id: string; viewedAt: string; city?: string; country?: string }[]
+  {
+    id: string;
+    viewedAt: string;
+    city?: string;
+    country?: string;
+    source?: string;
+    viewer?: string;
+  }[]
 > {
   await ensureSchema();
   const sql = getSql();
   const rows = (await sql`
-    SELECT id, viewed_at, city, country FROM page_views ORDER BY viewed_at DESC
-  `) as unknown as { id: string; viewed_at: string; city: string | null; country: string | null }[];
+    SELECT id, viewed_at, city, country, source, viewer FROM page_views ORDER BY viewed_at DESC
+  `) as unknown as {
+    id: string;
+    viewed_at: string;
+    city: string | null;
+    country: string | null;
+    source: string | null;
+    viewer: string | null;
+  }[];
   return rows.map((r) => ({
     id: r.id,
     viewedAt: r.viewed_at,
     city: r.city ?? undefined,
     country: r.country ?? undefined,
+    source: r.source ?? undefined,
+    viewer: r.viewer ?? undefined,
   }));
 }
 

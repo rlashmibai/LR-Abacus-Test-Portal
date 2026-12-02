@@ -37,6 +37,8 @@ export interface PageView {
   viewedAt: string;
   city?: string; // approximate, from the visitor's network - never their address
   country?: string;
+  source?: string; // site the visit came from ("LinkedIn", "Direct", ...) - a name only, never a full address
+  viewer?: string; // "you" | "claude" | "visitor" | "bot"
 }
 
 // Local JSON files are used when no database is configured (e.g. local
@@ -155,7 +157,7 @@ async function fileInsertStudents(newStudents: Student[]): Promise<number> {
 
 async function fileLogPageView(
   id: string,
-  location: { city?: string; country?: string }
+  location: { city?: string; country?: string; source?: string; viewer?: string }
 ): Promise<void> {
   await ensureDirs();
   const views = await readJson<PageView[]>(PAGE_VIEWS_FILE, []);
@@ -265,7 +267,9 @@ export async function getCounterValue(name: string): Promise<number> {
 /** Logs one homepage view with its own timestamp, so the admin
  * dashboard can list individual visits with a real date/time - not
  * just a running total. */
-export async function logPageView(location: { city?: string; country?: string } = {}): Promise<void> {
+export async function logPageView(
+  location: { city?: string; country?: string; source?: string; viewer?: string } = {}
+): Promise<void> {
   const id = newId("view_");
   return isDbConfigured() ? dbLogPageView(id, location) : fileLogPageView(id, location);
 }

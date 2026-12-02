@@ -22,6 +22,7 @@ import Pagination from "@/components/dashboard/Pagination";
 import EmptyNote from "@/components/dashboard/EmptyNote";
 import { stackedMd, stackedLg } from "@/components/dashboard/stackedTable";
 import { formatLocation } from "@/lib/geo";
+import { VIEWER_LABELS, type ViewerKind } from "@/lib/visitor";
 
 export const metadata: Metadata = {
   title: `Admin | ${BRAND_NAME}`,
@@ -240,13 +241,15 @@ export default async function AdminPage({
       <TableSection
         icon={<Eye size={18} />}
         title="Homepage Views"
-        description={`${pageViews.length} view${pageViews.length === 1 ? "" : "s"} logged, most recent first - a raw page-load count (includes repeat visits and any bot/crawler traffic), not unique visitors. Only views since this feature was added are logged. Location is approximate (city and country worked out from the visitor's network, so VPNs, phones and school networks can show somewhere nearby or the provider's own location) and is only recorded for views since it was added.`}
+        description={`${pageViews.length} view${pageViews.length === 1 ? "" : "s"} logged, most recent first - a raw page-load count (includes repeat visits), not unique visitors. Only views since this feature was added are logged. Location is approximate (VPNs, phones and school networks can show somewhere nearby). Source is the site the visit came from: "Direct" means none was sent (typed, bookmarked, or hidden by an app such as LinkedIn or WhatsApp) and "Internal" means another page of this site. Who: "You" is the admin signed in or a browser marked with /mark?as=you, "Claude" is a browser marked with /mark?as=claude, and "Bot" is a crawler or link-preview fetcher. Location, source and who only appear for views logged since each was added.`}
       >
         <table className={`w-full min-w-[280px] text-left text-sm ${stackedMd.table}`}>
           <thead className={stackedMd.head}>
             <tr className="text-xs uppercase tracking-wide text-ink-faint">
               <th className="pb-2 pr-4">Date &amp; Time</th>
-              <th className="pb-2">Location</th>
+              <th className="pb-2 pr-4">Location</th>
+              <th className="pb-2 pr-4">Source</th>
+              <th className="pb-2">Who</th>
             </tr>
           </thead>
           <tbody className={`divide-y divide-line ${stackedMd.body}`}>
@@ -258,8 +261,14 @@ export default async function AdminPage({
                 >
                   {formatDate(v.viewedAt)}
                 </td>
-                <td data-label="Location" className={`py-2.5 text-ink-soft ${stackedMd.cell}`}>
+                <td data-label="Location" className={`py-2.5 pr-4 text-ink-soft ${stackedMd.cell}`}>
                   {formatLocation(v.city, v.country) ?? "-"}
+                </td>
+                <td data-label="Source" className={`py-2.5 pr-4 text-ink-soft ${stackedMd.cell}`}>
+                  {v.source ?? "-"}
+                </td>
+                <td data-label="Who" className={`py-2.5 text-ink-soft ${stackedMd.cell}`}>
+                  {v.viewer && v.viewer in VIEWER_LABELS ? VIEWER_LABELS[v.viewer as ViewerKind] : "-"}
                 </td>
               </tr>
             ))}

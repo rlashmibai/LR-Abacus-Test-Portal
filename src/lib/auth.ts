@@ -102,6 +102,27 @@ function sign(data: string): string {
   return createHmac("sha256", getSessionSecret()).update(data).digest("base64url");
 }
 
+/** A signed "this browser is you / Claude" marker, only used to label homepage
+ * views in the admin table - it grants no access to anything. */
+export const WHO_COOKIE = "abacus_who";
+export const WHO_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+export type WhoMarker = "you" | "claude";
+
+export function signWho(who: WhoMarker): string {
+  return `${who}.${sign(`who:${who}`)}`;
+}
+
+export function readWho(raw: string | undefined): WhoMarker | null {
+  if (!raw) return null;
+  const dot = raw.indexOf(".");
+  if (dot === -1) return null;
+  const who = raw.slice(0, dot);
+  if (who !== "you" && who !== "claude") return null;
+  const a = Buffer.from(raw.slice(dot + 1));
+  const b = Buffer.from(sign(`who:${who}`));
+  return a.length === b.length && timingSafeEqual(a, b) ? who : null;
+}
+
 export function encodeSession(payload: SessionPayload): string {
   const data = Buffer.from(JSON.stringify(payload), "utf-8").toString("base64url");
   return `${data}.${sign(data)}`;
