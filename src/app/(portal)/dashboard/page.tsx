@@ -43,7 +43,7 @@ export default async function DashboardPage() {
             href="/test-setup"
             className="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-dark"
           >
-            Start Practice Test
+            Choose your test
             <ArrowRight size={16} />
           </Link>
         </div>
