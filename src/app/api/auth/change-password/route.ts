@@ -41,12 +41,9 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // The student chose this password, so any recoverable copy a centre kept
-  // for its credentials sheet is now wrong - drop it.
   await saveStudent({
     ...existing,
     passwordHash: hashPassword(newPassword),
-    passwordEnc: undefined,
   });
 
   return NextResponse.json({ ok: true });

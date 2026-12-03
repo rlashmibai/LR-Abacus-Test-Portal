@@ -8,14 +8,12 @@ import {
   Clock,
   Trophy,
   Eye,
-  Building2,
 } from "lucide-react";
 import {
   getStudents,
   getResults,
   getCounterValue,
   getPageViews,
-  getCenters,
   getDailyVisitors,
 } from "@/lib/store";
 import { computeAdminStats } from "@/lib/adminStats";
@@ -84,7 +82,6 @@ export default async function AdminPage({
     results,
     guestSessionCount,
     pageViews,
-    centers,
     dailyVisitors,
     { page, viewsPage },
   ] = await Promise.all([
@@ -92,17 +89,10 @@ export default async function AdminPage({
       getResults(),
       getCounterValue("guest"),
       getPageViews(),
-      getCenters(),
       getDailyVisitors(30),
       searchParams,
     ]);
   const stats = computeAdminStats(students, results, guestSessionCount);
-
-  const studentCountByCenter = new Map<string, number>();
-  for (const s of students) {
-    if (!s.centerId) continue;
-    studentCountByCenter.set(s.centerId, (studentCountByCenter.get(s.centerId) ?? 0) + 1);
-  }
 
   const totalPages = Math.max(1, Math.ceil(stats.allResults.length / PAGE_SIZE));
   const currentPage = Math.min(totalPages, Math.max(1, Number(page) || 1));
@@ -322,39 +312,6 @@ export default async function AdminPage({
             preserve={{ page }}
           />
         )}
-      </TableSection>
-
-      {/* Registered centers */}
-      <TableSection
-        icon={<Building2 size={18} />}
-        title="Registered Centres"
-        description="Schools/coaching centres that have self-registered, each with their own teacher-managed student roster."
-      >
-        <table className={`w-full min-w-[480px] text-left text-sm ${stackedMd.table}`}>
-          <thead className={stackedMd.head}>
-            <tr className="text-xs uppercase tracking-wide text-ink-faint">
-              <th className="pb-2 pr-4">Name</th>
-              <th className="pb-2 pr-4">User ID</th>
-              <th className="pb-2 pr-4">Students</th>
-              <th className="pb-2">Registered</th>
-            </tr>
-          </thead>
-          <tbody className={`divide-y divide-line ${stackedMd.body}`}>
-            {centers.map((c) => (
-              <tr key={c.id} className={stackedMd.row}>
-                <td data-label="Name" className={`py-2.5 pr-4 font-medium text-ink ${stackedMd.cell}`}>{c.name}</td>
-                <td data-label="User ID" className={`py-2.5 pr-4 text-ink-soft ${stackedMd.cell}`}>{c.userId}</td>
-                <td data-label="Students" className={`py-2.5 pr-4 text-ink-soft ${stackedMd.cell}`}>
-                  {studentCountByCenter.get(c.id) ?? 0}
-                </td>
-                <td data-label="Registered" className={`py-2.5 text-ink-soft ${stackedMd.cell}`}>
-                  {c.createdAt ? formatDateOnly(c.createdAt) : "-"}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {centers.length === 0 && <EmptyNote text="No centres registered yet." />}
       </TableSection>
 
       {/* Registered students roster */}

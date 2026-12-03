@@ -43,21 +43,34 @@ export default function CookiePolicyPage() {
             <div className="space-y-6 p-6 text-sm leading-relaxed text-ink-soft md:p-10">
               <div>
                 <h2 className="font-display text-base font-semibold text-ink">
-                  The one cookie this site uses
+                  The cookie that keeps you signed in
                 </h2>
                 <p className="mt-2">
-                  {BRAND_SHORT} uses a single essential cookie, purely to
+                  {BRAND_SHORT} uses one essential cookie, purely to
                   keep you signed in between pages once you&apos;ve logged in
                   or started a guest test. Without it, the site would forget
-                  who you are every time you clicked to a new page.
+                  who you are every time you clicked to a new page. It lasts up to
+                  7 days.
                 </p>
               </div>
               <div>
                 <h2 className="font-display text-base font-semibold text-ink">
-                  What it isn&apos;t used for
+                  A second cookie, only for the site owner
                 </h2>
                 <p className="mt-2">
-                  It is never used for advertising, tracking your browsing
+                  A label cookie is set only when someone opens a special
+                  &quot;/mark&quot; link. I use it so that my own visits, and my
+                  coding assistant&apos;s test visits, are not counted as visitors.
+                  It lasts up to a year, and it isn&apos;t set when you simply use
+                  the site.
+                </p>
+              </div>
+              <div>
+                <h2 className="font-display text-base font-semibold text-ink">
+                  What they aren&apos;t used for
+                </h2>
+                <p className="mt-2">
+                  They are never used for advertising, tracking your browsing
                   elsewhere, or building a profile of you. This site doesn&apos;t
                   load any third-party cookies at all - no ad networks, no
                   analytics platforms, no social media widgets.
@@ -65,17 +78,17 @@ export default function CookiePolicyPage() {
               </div>
               <div>
                 <h2 className="font-display text-base font-semibold text-ink">
-                  How it&apos;s protected
+                  How they&apos;re protected
                 </h2>
                 <p className="mt-2">
-                  This cookie is set up so it can only be read by the site
-                  itself, never by scripts running on the page, and only
-                  ever travels over a secure connection.
+                  Both are set up so they can only be read by the site itself,
+                  never by scripts running on the page, and only ever travel over
+                  a secure connection.
                 </p>
               </div>
               <div>
                 <h2 className="font-display text-base font-semibold text-ink">
-                  Clearing it
+                  Clearing them
                 </h2>
                 <p className="mt-2">
                   If you clear your browser&apos;s cookies, or use a
@@ -84,7 +97,7 @@ export default function CookiePolicyPage() {
                   whenever you&apos;re ready.
                 </p>
               </div>
-              <p className="text-xs text-ink-faint">Last updated: August 2026.</p>
+              <p className="text-xs text-ink-faint">Last updated: December 2026.</p>
             </div>
           </div>
         </div>

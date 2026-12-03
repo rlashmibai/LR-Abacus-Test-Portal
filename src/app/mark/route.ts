@@ -47,6 +47,7 @@ export async function GET(req: NextRequest) {
   );
   res.cookies.set(WHO_COOKIE, signWho(who), {
     httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
     maxAge: WHO_COOKIE_MAX_AGE,

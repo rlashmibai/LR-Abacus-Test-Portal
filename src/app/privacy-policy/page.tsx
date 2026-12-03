@@ -48,10 +48,13 @@ export default function PrivacyPolicyPage() {
                 <p className="mt-2">
                   Just three things: a name, a User ID you choose, and a
                   password. Your password is never stored as plain text -
-                  it&apos;s protected before it ever reaches the database. If
-                  you use the site as a guest, nothing about you is saved at
-                  all beyond your current browser session, and it disappears
-                  once that session ends.
+                  it&apos;s protected before it ever reaches the database.
+                </p>
+                <p className="mt-2">
+                  If you use the site as a guest, you don&apos;t give a name or a
+                  password. The tests you take as a guest (the questions, your
+                  answers and your scores) are still saved, under a numbered
+                  guest ID such as GUEST_001 that doesn&apos;t say who you are.
                 </p>
               </div>
               <div>
@@ -73,10 +76,21 @@ export default function PrivacyPolicyPage() {
                 </h2>
                 <p className="mt-2">
                   No ads. No third-party analytics or tracking scripts of any
-                  kind. Your data is never sold, rented, or shared with
-                  anyone else. I don&apos;t ask for an email address, phone
-                  number, or birthdate, because the site simply doesn&apos;t
-                  need them.
+                  kind. Your data is never sold or rented. Creating an account
+                  needs no email address, phone number, or birthdate.
+                </p>
+              </div>
+              <div>
+                <h2 className="font-display text-base font-semibold text-ink">
+                  Other services involved
+                </h2>
+                <p className="mt-2">
+                  The site is hosted by Netlify, and accounts and test results
+                  are stored in a database run by Neon. The Contact form asks for
+                  your name, email and message so I can reply, and sends them to
+                  my inbox through a form service called FormSubmit. These
+                  companies handle that information only to provide their
+                  service.
                 </p>
               </div>
               <div>
@@ -102,8 +116,14 @@ export default function PrivacyPolicyPage() {
                   </Link>{" "}
                   and I&apos;ll take care of it directly.
                 </p>
+                <p className="mt-2">
+                  To delete an account, send me the User ID and an email address
+                  I can reply to. I&apos;ll confirm with you first, then delete
+                  the account along with its test results and saved test papers,
+                  normally within 30 days. Deletion can&apos;t be undone.
+                </p>
               </div>
-              <p className="text-xs text-ink-faint">Last updated: August 2026.</p>
+              <p className="text-xs text-ink-faint">Last updated: December 2026.</p>
             </div>
           </div>
         </div>

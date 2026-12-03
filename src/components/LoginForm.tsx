@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { User, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
 import AuthShell from "./AuthShell";
 
-export default function LoginForm({ quote, next }: { quote: string; next?: string }) {
+export default function LoginForm({ quote }: { quote: string }) {
   const router = useRouter();
   const [userId, setUserId] = useState("");
   const [password, setPassword] = useState("");
@@ -31,7 +31,7 @@ export default function LoginForm({ quote, next }: { quote: string; next?: strin
         setLoading(false);
         return;
       }
-      router.push(data.role === "center" ? "/center" : (next ?? "/dashboard"));
+      router.push("/dashboard");
       router.refresh();
     } catch {
       setError("Something went wrong. Please try again.");
@@ -57,7 +57,7 @@ export default function LoginForm({ quote, next }: { quote: string; next?: strin
     <AuthShell quote={quote}>
       <h1 className="font-display text-3xl font-semibold text-ink">Welcome back</h1>
       <p className="mt-2 text-sm text-ink-soft">
-        Students and centres sign in here - sharpen your speed and accuracy.
+        Sign in to sharpen your speed and accuracy.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-7 space-y-4">
