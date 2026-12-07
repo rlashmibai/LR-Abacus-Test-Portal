@@ -3,14 +3,8 @@ import { ArrowRight } from "lucide-react";
 import { getResultsByStudentId } from "@/lib/store";
 import { requireSessionOrRedirect } from "@/lib/auth";
 import AbacusIllustration from "@/components/AbacusIllustration";
+import { formatDateTime } from "@/lib/dates";
 import { stackedLg } from "@/components/dashboard/stackedTable";
-
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-}
 
 export default async function ResultsPage() {
   const student = await requireSessionOrRedirect();
@@ -60,7 +54,7 @@ export default async function ResultsPage() {
                     data-label="Submitted"
                     className={`px-5 py-4 font-semibold text-ink max-lg:px-0 max-lg:py-1 ${stackedLg.cell}`}
                   >
-                    {formatDate(r.submittedAt)}
+                    {formatDateTime(r.submittedAt)}
                   </td>
                   <td
                     data-label="Type"

@@ -105,34 +105,44 @@ export function generateQuestions({
   const rand = mulberry32(hashSeed(testId));
   const questions: AbacusQuestionWithAnswer[] = [];
 
-  for (let qNo = 1; qNo <= totalQuestions; qNo++) {
+  const makeQuestion = (qNo: number): AbacusQuestionWithAnswer => {
     if (operation === "multiplication") {
       const digits = variant === "3x1" ? 3 : variant === "1x1" ? 1 : 2;
       const row = generateMultiplicationRow(rand, digits);
-      questions.push({ qNo, ...row });
+      return { qNo, ...row };
     } else if (operation === "division") {
       const digits = variant === "3x1" ? 3 : variant === "1x1" ? 1 : 2;
       const row = generateDivisionRow(rand, digits);
-      questions.push({ qNo, ...row });
+      return { qNo, ...row };
     } else if (operation === "mixed") {
       const digits = variant === "3-digit" ? 3 : 2;
       const isAddSub = qNo <= Math.round(totalQuestions * MIXED_ADD_SUB_SHARE);
       if (isAddSub) {
         const rows = 2 + Math.floor(rand() * 3); // 2, 3, or 4 rows
         const row = generateAddSubRow(rand, digits, rows);
-        questions.push({ qNo, ...row, opKind: "addition_subtraction" });
-      } else {
-        const row = generateMultiplicationRow(rand, digits);
-        questions.push({ qNo, ...row, opKind: "multiplication" });
+        return { qNo, ...row, opKind: "addition_subtraction" };
       }
-    } else {
-      // addition_subtraction: a running total across the chosen row count
-      // (2, 3, or 4 operands), defaulting to 3 if not specified.
-      const rows = rowsInput === 2 || rowsInput === 4 ? rowsInput : 3;
-      const digits = variant === "3-digit" ? 3 : variant === "1-digit" ? 1 : 2;
-      const row = generateAddSubRow(rand, digits, rows);
-      questions.push({ qNo, ...row });
+      const row = generateMultiplicationRow(rand, digits);
+      return { qNo, ...row, opKind: "multiplication" };
     }
+    // addition_subtraction: a running total across the chosen row count
+    // (2, 3, or 4 operands), defaulting to 3 if not specified.
+    const rows = rowsInput === 2 || rowsInput === 4 ? rowsInput : 3;
+    const digits = variant === "3-digit" ? 3 : variant === "1-digit" ? 1 : 2;
+    const row = generateAddSubRow(rand, digits, rows);
+    return { qNo, ...row };
+  };
+
+  const shape = (q: AbacusQuestionWithAnswer) => `${q.values.join()}|${q.signs.join()}`;
+
+  for (let qNo = 1; qNo <= totalQuestions; qNo++) {
+    let question = makeQuestion(qNo);
+    // Small sets (1 x 1 division has only 14) must repeat, but never back to back.
+    const previous = questions[questions.length - 1];
+    for (let tries = 0; previous && shape(question) === shape(previous) && tries < 50; tries++) {
+      question = makeQuestion(qNo);
+    }
+    questions.push(question);
   }
 
   return questions;

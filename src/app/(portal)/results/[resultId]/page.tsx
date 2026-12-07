@@ -4,14 +4,8 @@ import { User, FileText } from "lucide-react";
 import { getResult } from "@/lib/store";
 import { requireSessionOrRedirect } from "@/lib/auth";
 import AbacusIllustration from "@/components/AbacusIllustration";
+import { formatDateTime } from "@/lib/dates";
 import { formatRow } from "@/lib/formatRow";
-
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-}
 
 function formatClock(totalSeconds: number) {
   const s = Math.max(0, Math.round(totalSeconds));
@@ -103,7 +97,7 @@ export default async function ResultDetailPage({
           <Row label="Status" value={result.status} />
           <Row label="Total Marks" value={String(result.totalMarks)} />
           <Row label="Marks Taken" value={result.answered > 0 ? String(result.score) : "-"} />
-          <Row label="Submitted" value={formatDate(result.submittedAt)} />
+          <Row label="Submitted" value={formatDateTime(result.submittedAt)} />
         </InfoCard>
       </section>
 

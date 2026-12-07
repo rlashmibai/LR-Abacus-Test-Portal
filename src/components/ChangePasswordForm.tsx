@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, CheckCircle2 } from "lucide-react";
 import AuthShell from "./AuthShell";
+import { MAX_PASSWORD_LENGTH } from "@/lib/accountRules";
 
 export default function ChangePasswordForm({
   prefillUserId = "",
@@ -81,7 +82,7 @@ export default function ChangePasswordForm({
                 required
                 value={userId}
                 onChange={(e) => setUserId(e.target.value)}
-                placeholder="e.g. XGDEMOL3001"
+                placeholder="Your User ID"
                 className="w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand-soft"
               />
             </Field>
@@ -91,6 +92,7 @@ export default function ChangePasswordForm({
                 required
                 type="password"
                 value={newPassword}
+                maxLength={MAX_PASSWORD_LENGTH}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="At least 4 characters"
                 className="w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand-soft"
@@ -102,6 +104,7 @@ export default function ChangePasswordForm({
                 required
                 type="password"
                 value={confirm}
+                maxLength={MAX_PASSWORD_LENGTH}
                 onChange={(e) => setConfirm(e.target.value)}
                 placeholder="Re-enter new password"
                 className="w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand-soft"

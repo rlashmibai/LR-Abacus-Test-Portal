@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getStudent, saveStudent } from "@/lib/store";
+import { getStudentByUserId, saveStudent } from "@/lib/store";
+import { asText, readBody, passwordProblem } from "@/lib/accountRules";
 import { hashPassword } from "@/lib/auth";
 
 // "Forgot password": a student gives their User ID and a new password - no
@@ -7,9 +8,9 @@ import { hashPassword } from "@/lib/auth";
 // admin account is deliberately excluded (it can see everyone's data), and
 // the response never reveals anything beyond whether the ID exists.
 export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => ({}));
-  const userId: string = (body.userId ?? "").trim();
-  const newPassword: string = body.newPassword ?? "";
+  const body = await readBody(req);
+  const userId = asText(body.userId).trim();
+  const newPassword = asText(body.newPassword);
 
   if (!userId || !newPassword) {
     return NextResponse.json(
@@ -17,12 +18,8 @@ export async function POST(req: NextRequest) {
       { status: 400 }
     );
   }
-  if (newPassword.length < 4) {
-    return NextResponse.json(
-      { error: "New password must be at least 4 characters." },
-      { status: 400 }
-    );
-  }
+  const problem = passwordProblem(newPassword, "New password");
+  if (problem) return NextResponse.json({ error: problem }, { status: 400 });
 
   const adminUserId = process.env.ADMIN_USER_ID;
   if (adminUserId && userId.toLowerCase() === adminUserId.toLowerCase()) {
@@ -32,9 +29,9 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const existing = await getStudent(userId);
+  const existing = await getStudentByUserId(userId);
 
-  if (!existing || existing.userId.toLowerCase() !== userId.toLowerCase()) {
+  if (!existing) {
     return NextResponse.json(
       { error: "No account found with that User ID." },
       { status: 404 }

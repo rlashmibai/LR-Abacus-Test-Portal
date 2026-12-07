@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Award } from "lucide-react";
 import { requireSessionOrRedirect } from "@/lib/auth";
 import { getResultsByStudentId } from "@/lib/store";
+import { formatDate } from "@/lib/dates";
 import { computeAchievements, hasAnyMilestone } from "@/lib/achievements";
 import { BRAND_NAME } from "@/lib/brand";
 import AbacusIllustration from "@/components/AbacusIllustration";
@@ -32,9 +33,7 @@ export default async function CertificatePage() {
     );
   }
 
-  const today = new Date().toLocaleDateString(undefined, {
-    dateStyle: "long",
-  });
+  const today = formatDate(new Date(), { dateStyle: "long" });
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">

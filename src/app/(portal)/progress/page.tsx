@@ -1,6 +1,7 @@
 import { TrendingUp, Gauge, BarChart3 } from "lucide-react";
 import { requireSessionOrRedirect } from "@/lib/auth";
 import { getResultsByStudentId } from "@/lib/store";
+import { formatDate } from "@/lib/dates";
 import TrendChart from "@/components/TrendChart";
 import AbacusIllustration from "@/components/AbacusIllustration";
 
@@ -22,7 +23,7 @@ export default async function ProgressPage() {
   }
 
   const dateLabel = (iso: string) =>
-    new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    formatDate(iso, { month: "short", day: "numeric" });
 
   const scoreData = results.map((r) => ({
     label: dateLabel(r.submittedAt),

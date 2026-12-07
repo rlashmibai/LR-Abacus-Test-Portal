@@ -71,7 +71,10 @@ export default function TestRunner({ testId }: { testId: string }) {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState<{ resultId: string } | null>(null);
   const [pulseTimer, setPulseTimer] = useState(false);
+  // Set when a submit failed: the HTTP status, or 0 if there was no reply.
+  const [submitFailed, setSubmitFailed] = useState<number | null>(null);
   const submitLock = useRef(false);
+  const autoTriedRef = useRef(false);
   const warnedFiveMinRef = useRef(false);
   const warnedOneMinRef = useRef(false);
 
@@ -121,6 +124,7 @@ export default function TestRunner({ testId }: { testId: string }) {
         payload[q.qNo] = parseAnswer(answers[q.qNo]);
       });
 
+      let status = 0;
       try {
         const res = await fetch(`/api/tests/${testId}/submit`, {
           method: "POST",
@@ -131,13 +135,18 @@ export default function TestRunner({ testId }: { testId: string }) {
             autoSubmitted,
           }),
         });
+        status = res.status;
         const data = await res.json();
+        // Only a confirmed save counts - otherwise keep every answer.
+        if (!res.ok || !data.resultId) throw new Error("not saved");
         clearProgress(testId);
         playSuccessDing();
         setSubmitted({ resultId: data.resultId });
       } catch {
         submitLock.current = false;
         setSubmitting(false);
+        setShowConfirm(false);
+        setSubmitFailed(status);
       }
     },
     [answers, durationSeconds, isPractice, session, startedAt, testId]
@@ -166,7 +175,9 @@ export default function TestRunner({ testId }: { testId: string }) {
           setPulseTimer(true);
           setTimeout(() => setPulseTimer(false), 1500);
         }
-        if (remaining <= 0) {
+        // Once only: if it fails, the child retries from the message.
+        if (remaining <= 0 && !autoTriedRef.current) {
+          autoTriedRef.current = true;
           submitTest(true);
         }
       }
@@ -375,6 +386,16 @@ export default function TestRunner({ testId }: { testId: string }) {
         </div>
       </main>
 
+      {submitFailed !== null && (
+        <SubmitFailedModal
+          status={submitFailed}
+          timeUp={!isPractice && remainingSeconds <= 0}
+          submitting={submitting}
+          onBack={() => setSubmitFailed(null)}
+          onRetry={() => submitTest(!isPractice && remainingSeconds <= 0)}
+        />
+      )}
+
       {showConfirm && (
         <SubmitConfirmModal
           answered={answeredCount}
@@ -439,6 +460,66 @@ function SubmitConfirmModal({
             className="sm:flex-1 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-70"
           >
             {submitting ? "Submitting…" : "Yes, Submit ✓"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SubmitFailedModal({
+  status,
+  timeUp,
+  submitting,
+  onBack,
+  onRetry,
+}: {
+  status: number;
+  timeUp: boolean;
+  submitting: boolean;
+  onBack: () => void;
+  onRetry: () => void;
+}) {
+  const signedOut = status === 401 || status === 404;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4">
+      <div role="alertdialog" className="w-full max-w-sm rounded-2xl bg-surface p-6 text-center shadow-xl">
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-bad-soft">
+          <AlertTriangle className="text-bad" size={22} />
+        </div>
+        <h3 className="font-display text-lg font-semibold text-ink">Not Submitted Yet</h3>
+        <p className="mt-1 text-sm text-ink-soft">
+          Your answers are still here.{" "}
+          {signedOut
+            ? "You are no longer signed in to the account that started this test. Sign in again in a new tab, then come back and press Try Again."
+            : "We couldn't save your test. Check your internet connection, then press Try Again."}
+        </p>
+        {signedOut && (
+          <a
+            href="/login"
+            target="_blank"
+            rel="noopener"
+            className="mt-3 inline-block text-sm font-semibold text-brand underline"
+          >
+            Sign in (opens a new tab)
+          </a>
+        )}
+        <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row">
+          {!timeUp && (
+            <button
+              onClick={onBack}
+              disabled={submitting}
+              className="sm:flex-1 rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-ink-soft hover:bg-paper"
+            >
+              Back To Test
+            </button>
+          )}
+          <button
+            onClick={onRetry}
+            disabled={submitting}
+            className="sm:flex-1 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-70"
+          >
+            {submitting ? "Submitting…" : "Try Again"}
           </button>
         </div>
       </div>

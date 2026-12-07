@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { GraduationCap, ArrowLeft } from "lucide-react";
 import { BRAND_SHORT } from "@/lib/brand";
-import { requireSessionOrRedirect } from "@/lib/auth";
+import { requireAdminOrRedirect } from "@/lib/auth";
 import Footer from "@/components/Footer";
 
 export default async function AdminLayout({
@@ -10,14 +9,7 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const student = await requireSessionOrRedirect();
-
-  const adminUserId = process.env.ADMIN_USER_ID;
-  const isAdmin =
-    Boolean(adminUserId) &&
-    student.userId.toLowerCase() === adminUserId!.toLowerCase();
-
-  if (!isAdmin) redirect("/dashboard");
+  await requireAdminOrRedirect();
 
   return (
     <div className="flex min-h-screen flex-col bg-paper">

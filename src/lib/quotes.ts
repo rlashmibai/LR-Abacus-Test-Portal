@@ -1,3 +1,5 @@
+import { dayKey } from "./dates";
+
 // Original encouragement lines about abacus practice and mental math -
 // not attributed to anyone, so nothing here is a quotation of a real
 // person's words.
@@ -31,6 +33,6 @@ export function pickQuote(seed?: number): string {
  * components that want a quote that's stable across a render but still
  * varies day to day. */
 export function todaySeed(): number {
-  const d = new Date();
-  return d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
+  const [year, month, day] = dayKey(new Date()).split("-").map(Number);
+  return year * 372 + (month - 1) * 31 + day;
 }

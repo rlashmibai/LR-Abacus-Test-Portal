@@ -5,7 +5,9 @@ import { istDay } from "./visitor";
 import {
   isDbConfigured,
   dbGetStudents,
-  dbGetStudent,
+  dbGetStudentById,
+  dbGetStudentByUserId,
+  dbDeleteStudentAndData,
   dbSaveStudent,
   dbSaveSession,
   dbGetSession,
@@ -64,12 +66,6 @@ async function fileGetStudents(): Promise<Student[]> {
   return readJson<Student[]>(STUDENTS_FILE, []);
 }
 
-async function fileGetStudent(id: string): Promise<Student | undefined> {
-  const students = await fileGetStudents();
-  const needle = id.toLowerCase();
-  return students.find((s) => s.id === id || s.userId.toLowerCase() === needle);
-}
-
 async function fileSaveStudents(students: Student[]): Promise<void> {
   await ensureDirs();
   await writeJson(STUDENTS_FILE, students);
@@ -100,6 +96,7 @@ async function fileGetResult(id: string): Promise<TestResult | undefined> {
 
 async function fileSaveResult(result: TestResult): Promise<void> {
   const results = await fileGetResults();
+  if (results.some((r) => r.id === result.id)) return;
   results.unshift(result);
   await writeJson(RESULTS_FILE, results);
 }
@@ -144,8 +141,17 @@ export async function getStudents(): Promise<Student[]> {
   return isDbConfigured() ? dbGetStudents() : fileGetStudents();
 }
 
-export async function getStudent(id: string): Promise<Student | undefined> {
-  return isDbConfigured() ? dbGetStudent(id) : fileGetStudent(id);
+/** By the internal ID ("STUD_001") - what a sign-in cookie holds. */
+export async function getStudentById(id: string): Promise<Student | undefined> {
+  if (isDbConfigured()) return dbGetStudentById(id);
+  return (await fileGetStudents()).find((s) => s.id === id);
+}
+
+/** By the User ID the student chose, ignoring capitals. */
+export async function getStudentByUserId(userId: string): Promise<Student | undefined> {
+  if (isDbConfigured()) return dbGetStudentByUserId(userId);
+  const needle = userId.toLowerCase();
+  return (await fileGetStudents()).find((s) => s.userId.toLowerCase() === needle);
 }
 
 /** Saves ONE student (new or changed) without touching anyone else's row.
@@ -157,6 +163,20 @@ export async function saveStudent(student: Student): Promise<void> {
   if (idx === -1) students.push(student);
   else students[idx] = student;
   await fileSaveStudents(students);
+}
+
+/** Permanently removes one account, its results and its test papers. */
+export async function deleteStudentAndData(studentId: string): Promise<void> {
+  if (isDbConfigured()) return dbDeleteStudentAndData(studentId);
+  const students = await fileGetStudents();
+  await fileSaveStudents(students.filter((s) => s.id !== studentId));
+  const results = await fileGetResults();
+  await writeJson(RESULTS_FILE, results.filter((r) => r.studentId !== studentId));
+  for (const name of await fs.readdir(SESSIONS_DIR)) {
+    const file = path.join(SESSIONS_DIR, name);
+    const session = await readJson<TestSession | null>(file, null);
+    if (session?.studentId === studentId) await fs.unlink(file);
+  }
 }
 
 export async function saveSession(session: TestSession): Promise<void> {
@@ -174,6 +194,14 @@ export async function getResults(): Promise<TestResult[]> {
 /** One student's results, newest first - loads only their rows. */
 export async function getResultsByStudentId(studentId: string): Promise<TestResult[]> {
   return getResultsByStudentIds([studentId]);
+}
+
+/** The result already saved for this test, if it has been submitted. */
+export async function getResultForTest(
+  studentId: string,
+  testId: string
+): Promise<TestResult | undefined> {
+  return (await getResultsByStudentId(studentId)).find((r) => r.testId === testId);
 }
 
 /** Results for just these students, newest first. */
@@ -262,7 +290,7 @@ export async function getPageViews(): Promise<PageView[]> {
 }
 
 export async function isUserIdTaken(userId: string): Promise<boolean> {
-  return Boolean(await getStudent(userId));
+  return Boolean((await getStudentByUserId(userId)) ?? (await getStudentById(userId)));
 }
 
 /** The next sequential "STUD_001", "STUD_002", ... id for a newly

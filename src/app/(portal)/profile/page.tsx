@@ -1,4 +1,5 @@
-import { requireSessionOrRedirect } from "@/lib/auth";
+import { isAdmin, requireSessionOrRedirect } from "@/lib/auth";
+import DeleteAccount from "@/components/DeleteAccount";
 import ProfileForm from "@/components/ProfileForm";
 
 export default async function ProfilePage() {
@@ -11,18 +12,21 @@ export default async function ProfilePage() {
           No Profile to Edit
         </h2>
         <p className="text-sm text-ink-soft">
-          Guest sessions aren&apos;t saved, so there&apos;s no profile to update.
-          Register for a free account to save your name and details.
+          Guest sessions have no account, so there&apos;s no profile to update.
+          Register for a free account to keep your name and results together.
         </p>
       </div>
     );
   }
 
   return (
-    <ProfileForm
-      userId={student.userId}
-      studentId={student.id}
-      initialName={student.name}
-    />
+    <div className="space-y-6">
+      <ProfileForm
+        userId={student.userId}
+        studentId={student.id}
+        initialName={student.name}
+      />
+      {!isAdmin(student) && <DeleteAccount userId={student.userId} />}
+    </div>
   );
 }

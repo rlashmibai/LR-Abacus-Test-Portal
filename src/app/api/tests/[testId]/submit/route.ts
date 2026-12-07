@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSession, saveResult, newId } from "@/lib/store";
+import { getSession, saveResult, getResultForTest } from "@/lib/store";
 import { getSessionStudent } from "@/lib/auth";
-import type { AnswerMap, QuestionBreakdown, TestResult } from "@/lib/types";
+import { readBody } from "@/lib/accountRules";
+import { markAnswers, recordedSeconds } from "@/lib/marking";
+import type { TestResult } from "@/lib/types";
 
 export async function POST(
   req: NextRequest,
@@ -18,24 +20,14 @@ export async function POST(
     return NextResponse.json({ error: "Test not found" }, { status: 404 });
   }
 
-  const body = await req.json().catch(() => ({}));
-  const answers: AnswerMap = body.answers ?? {};
-  const timeTakenSeconds: number = Math.max(0, Math.round(body.timeTakenSeconds ?? 0));
-  const autoSubmitted: boolean = Boolean(body.autoSubmitted);
+  // A test is marked once. Sending it again returns that first result.
+  const earlier = await getResultForTest(student.id, session.id);
+  if (earlier) return NextResponse.json({ resultId: earlier.id });
 
-  const breakdown: QuestionBreakdown[] = session.questions.map((q) => {
-    const raw = answers[q.qNo];
-    const given = typeof raw === "number" && Number.isFinite(raw) ? raw : null;
-    return {
-      qNo: q.qNo,
-      values: q.values,
-      signs: q.signs,
-      opKind: q.opKind,
-      correctAnswer: q.answer,
-      givenAnswer: given,
-      isCorrect: given !== null && given === q.answer,
-    };
-  });
+  const body = await readBody(req);
+  const timeTakenSeconds = recordedSeconds(body.timeTakenSeconds, session);
+  const autoSubmitted = Boolean(body.autoSubmitted);
+  const breakdown = markAnswers(session.questions, body.answers);
 
   const answered = breakdown.filter((b) => b.givenAnswer !== null).length;
   const correct = breakdown.filter((b) => b.isCorrect).length;
@@ -44,7 +36,7 @@ export async function POST(
   const scorePercent = Math.round((score / session.totalMarks) * 100);
 
   const result: TestResult = {
-    id: newId(),
+    id: `res_${session.id}`, // fixed per test, so it can only be saved once
     testId: session.id,
     studentId: session.studentId,
     studentName: session.studentName,

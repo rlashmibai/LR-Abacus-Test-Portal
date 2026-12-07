@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Lock, FileBadge, ArrowRight } from "lucide-react";
 import { requireSessionOrRedirect } from "@/lib/auth";
 import { getResultsByStudentId } from "@/lib/store";
+import { formatDate } from "@/lib/dates";
 import { computeAchievements, hasAnyMilestone } from "@/lib/achievements";
 
 export default async function AchievementsPage() {
@@ -64,7 +65,7 @@ export default async function AchievementsPage() {
             <p className="mt-1 text-xs text-ink-soft">{a.description}</p>
             {a.earned && a.earnedAt && (
               <p className="mt-2 text-[11px] font-semibold text-good">
-                Earned {new Date(a.earnedAt).toLocaleDateString()}
+                Earned {formatDate(a.earnedAt)}
               </p>
             )}
           </div>

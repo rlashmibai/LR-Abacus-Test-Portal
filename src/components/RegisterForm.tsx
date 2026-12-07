@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import AuthShell from "./AuthShell";
+import { MAX_USER_ID_LENGTH, MAX_NAME_LENGTH, MAX_PASSWORD_LENGTH } from "@/lib/accountRules";
 
 export default function RegisterForm({ quote }: { quote: string }) {
   const router = useRouter();
@@ -63,6 +64,7 @@ export default function RegisterForm({ quote }: { quote: string }) {
           <input
             required
             value={form.userId}
+            maxLength={MAX_USER_ID_LENGTH}
             onChange={(e) => update("userId", e.target.value)}
             placeholder="Choose a User ID"
             className="w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand-soft"
@@ -73,6 +75,7 @@ export default function RegisterForm({ quote }: { quote: string }) {
           <input
             required
             value={form.name}
+            maxLength={MAX_NAME_LENGTH}
             onChange={(e) => update("name", e.target.value)}
             placeholder="Your name"
             className="w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand-soft"
@@ -84,6 +87,7 @@ export default function RegisterForm({ quote }: { quote: string }) {
             required
             type="password"
             value={form.password}
+            maxLength={MAX_PASSWORD_LENGTH}
             onChange={(e) => update("password", e.target.value)}
             placeholder="At least 4 characters"
             className="w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand-soft"
@@ -96,6 +100,7 @@ export default function RegisterForm({ quote }: { quote: string }) {
             required
             type="password"
             value={form.confirm}
+            maxLength={MAX_PASSWORD_LENGTH}
             onChange={(e) => update("confirm", e.target.value)}
             placeholder="Re-enter password"
             className="w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand-soft"

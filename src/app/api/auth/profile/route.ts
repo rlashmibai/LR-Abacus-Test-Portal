@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionStudent } from "@/lib/auth";
-import { getStudent, saveStudent } from "@/lib/store";
+import { getStudentById, saveStudent } from "@/lib/store";
+import { asText, readBody, MAX_NAME_LENGTH } from "@/lib/accountRules";
 
 export async function POST(req: NextRequest) {
   const student = await getSessionStudent();
@@ -14,15 +15,21 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const body = await req.json().catch(() => ({}));
-  const name: string = (body.name ?? "").trim();
-  const centerName: string = (body.centerName ?? "").trim();
+  const body = await readBody(req);
+  const name = asText(body.name).trim();
 
   if (!name) {
     return NextResponse.json({ error: "Name is required." }, { status: 400 });
   }
 
-  const existing = await getStudent(student.id);
+  if (name.length > MAX_NAME_LENGTH) {
+    return NextResponse.json(
+      { error: `Name can be at most ${MAX_NAME_LENGTH} characters.` },
+      { status: 400 }
+    );
+  }
+
+  const existing = await getStudentById(student.id);
   if (!existing) {
     return NextResponse.json({ error: "Account not found." }, { status: 404 });
   }
@@ -30,7 +37,6 @@ export async function POST(req: NextRequest) {
   await saveStudent({
     ...existing,
     name,
-    centerName: centerName || existing.centerName,
   });
 
   return NextResponse.json({ ok: true });

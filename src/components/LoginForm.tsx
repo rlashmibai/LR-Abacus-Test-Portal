@@ -6,7 +6,13 @@ import { useRouter } from "next/navigation";
 import { User, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
 import AuthShell from "./AuthShell";
 
-export default function LoginForm({ quote }: { quote: string }) {
+export default function LoginForm({
+  quote,
+  accountDeleted = false,
+}: {
+  quote: string;
+  accountDeleted?: boolean;
+}) {
   const router = useRouter();
   const [userId, setUserId] = useState("");
   const [password, setPassword] = useState("");
@@ -59,6 +65,12 @@ export default function LoginForm({ quote }: { quote: string }) {
       <p className="mt-2 text-sm text-ink-soft">
         Sign in to sharpen your speed and accuracy.
       </p>
+
+      {accountDeleted && (
+        <p role="status" className="mt-4 rounded-lg bg-good-soft px-3 py-2 text-sm font-medium text-good">
+          Your account and its data have been deleted.
+        </p>
+      )}
 
       <form onSubmit={handleSubmit} className="mt-7 space-y-4">
         <div>

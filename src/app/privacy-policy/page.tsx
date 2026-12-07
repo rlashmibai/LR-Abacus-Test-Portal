@@ -59,6 +59,18 @@ export default function PrivacyPolicyPage() {
               </div>
               <div>
                 <h2 className="font-display text-base font-semibold text-ink">
+                  Delete your account and data anytime
+                </h2>
+                <p className="mt-2">
+                  If you sign in with a User ID, you can delete your account
+                  whenever you like: open Profile and choose &ldquo;Delete my
+                  account&rdquo;. It erases your account, results, scores and
+                  test papers straight away and can&apos;t be undone. The
+                  database company may keep backup copies for a short while.
+                </p>
+              </div>
+              <div>
+                <h2 className="font-display text-base font-semibold text-ink">
                   Why do you need a User ID?
                 </h2>
                 <p className="mt-2">
@@ -117,10 +129,11 @@ export default function PrivacyPolicyPage() {
                   and I&apos;ll take care of it directly.
                 </p>
                 <p className="mt-2">
-                  To delete an account, send me the User ID and an email address
-                  I can reply to. I&apos;ll confirm with you first, then delete
-                  the account along with its test results and saved test papers,
-                  normally within 30 days. Deletion can&apos;t be undone.
+                  You can delete an account yourself from Profile. If you
+                  can&apos;t sign in, or want guest results removed, send me the
+                  User ID or guest ID and an email address I can reply to.
+                  I&apos;ll confirm with you first, then delete the data,
+                  normally within 30 days.
                 </p>
               </div>
               <p className="text-xs text-ink-faint">Last updated: December 2026.</p>

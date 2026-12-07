@@ -1,18 +1,6 @@
 import { neon } from "@neondatabase/serverless";
 import type { Student, TestSession, TestResult } from "./types";
 
-// The demo account, seeded once so a fresh deployment has something to
-// sign in with immediately. Same account/password as local dev.
-const DEMO_STUDENT = {
-  id: "5506",
-  userId: "XGDEMOL3001",
-  name: "XGDEMOL3",
-  centerName: "XTRAGENIUS",
-  level: "LEVEL 3",
-  passwordHash:
-    "b9b4dfe3ed467382b993ca218376a915:0ff8c62db3054b4dfc9985d5e6918a84c8b7d02ecf608e29c8a0e60b535f6a7d0b5bff8a51ff31fa70dd92ff869e17e0553215f2a4e6c53e37e98bd70e3f8417",
-};
-
 function connectionString(): string | undefined {
   // Vercel's Neon integration commonly injects one of these names
   // depending on how the database was provisioned.
@@ -105,15 +93,6 @@ function ensureSchema(): Promise<void> {
       // A one-way daily scramble used only to count unique visitors per day
       // (see dailyVisitorHash in src/lib/visitor.ts) - not an address.
       await sql`ALTER TABLE page_views ADD COLUMN IF NOT EXISTS visitor_hash TEXT`;
-
-      await sql`
-        INSERT INTO students (id, user_id, name, center_name, level, password_hash)
-        VALUES (
-          ${DEMO_STUDENT.id}, ${DEMO_STUDENT.userId}, ${DEMO_STUDENT.name},
-          ${DEMO_STUDENT.centerName}, ${DEMO_STUDENT.level}, ${DEMO_STUDENT.passwordHash}
-        )
-        ON CONFLICT (user_id) DO NOTHING
-      `;
     })();
   }
   return schemaReady;
@@ -148,11 +127,20 @@ export async function dbGetStudents(): Promise<Student[]> {
   return rows.map(rowToStudent);
 }
 
-export async function dbGetStudent(id: string): Promise<Student | undefined> {
+export async function dbGetStudentById(id: string): Promise<Student | undefined> {
   await ensureSchema();
   const sql = getSql();
   const rows = (await sql`
-    SELECT * FROM students WHERE id = ${id} OR lower(user_id) = lower(${id}) LIMIT 1
+    SELECT * FROM students WHERE id = ${id} LIMIT 1
+  `) as unknown as StudentRow[];
+  return rows[0] ? rowToStudent(rows[0]) : undefined;
+}
+
+export async function dbGetStudentByUserId(userId: string): Promise<Student | undefined> {
+  await ensureSchema();
+  const sql = getSql();
+  const rows = (await sql`
+    SELECT * FROM students WHERE lower(user_id) = lower(${userId}) LIMIT 1
   `) as unknown as StudentRow[];
   return rows[0] ? rowToStudent(rows[0]) : undefined;
 }
@@ -171,6 +159,17 @@ export async function dbSaveStudent(s: Student): Promise<void> {
       level = EXCLUDED.level,
       password_hash = EXCLUDED.password_hash
   `;
+}
+
+/** Removes one account with its results and test papers - all or nothing. */
+export async function dbDeleteStudentAndData(studentId: string): Promise<void> {
+  await ensureSchema();
+  const sql = getSql();
+  await sql.transaction([
+    sql`DELETE FROM results WHERE student_id = ${studentId}`,
+    sql`DELETE FROM test_sessions WHERE student_id = ${studentId}`,
+    sql`DELETE FROM students WHERE id = ${studentId}`,
+  ]);
 }
 
 export async function dbSaveSession(session: TestSession): Promise<void> {
@@ -327,5 +326,6 @@ export async function dbSaveResult(result: TestResult): Promise<void> {
   await sql`
     INSERT INTO results (id, student_id, data)
     VALUES (${result.id}, ${result.studentId}, ${JSON.stringify(result)}::jsonb)
+    ON CONFLICT (id) DO NOTHING
   `;
 }

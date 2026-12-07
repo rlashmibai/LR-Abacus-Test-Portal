@@ -1,7 +1,9 @@
 import type { TestResult } from "./types";
+import { dayKey, shiftDay, weekdayOf } from "./dates";
 
 export interface StreakDay {
-  date: Date;
+  date: string; // India calendar day, "YYYY-MM-DD"
+  weekday: number; // 0 = Sunday
   active: boolean;
   isToday: boolean;
 }
@@ -14,36 +16,26 @@ export interface StreakInfo {
   last7Days: StreakDay[];
 }
 
-function dateKey(d: Date): string {
-  return d.toDateString();
-}
-
 /** Glanceable practice-streak info for the dashboard - a lighter-weight,
  * always-visible cousin of the "7-Day Streak" achievement badge, which
  * only ever shows up once earned. */
 export function computeStreakInfo(results: TestResult[]): StreakInfo {
-  const activeDays = new Set(results.map((r) => dateKey(new Date(r.submittedAt))));
-
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const activeDays = new Set(results.map((r) => dayKey(r.submittedAt)));
+  const today = dayKey(new Date());
 
   const last7Days: StreakDay[] = [];
   for (let i = 6; i >= 0; i--) {
-    const d = new Date(today);
-    d.setDate(d.getDate() - i);
-    last7Days.push({ date: d, active: activeDays.has(dateKey(d)), isToday: i === 0 });
+    const date = shiftDay(today, -i);
+    last7Days.push({ date, weekday: weekdayOf(date), active: activeDays.has(date), isToday: i === 0 });
   }
 
   let currentStreak = 0;
-  const cursor = new Date(today);
-  if (!activeDays.has(dateKey(cursor))) {
-    // No test yet today - count back from yesterday instead, so an
-    // in-progress streak still shows until a full day is actually missed.
-    cursor.setDate(cursor.getDate() - 1);
-  }
-  while (activeDays.has(dateKey(cursor))) {
+  // No test yet today - count back from yesterday instead, so an
+  // in-progress streak still shows until a full day is actually missed.
+  let cursor = activeDays.has(today) ? today : shiftDay(today, -1);
+  while (activeDays.has(cursor)) {
     currentStreak++;
-    cursor.setDate(cursor.getDate() - 1);
+    cursor = shiftDay(cursor, -1);
   }
 
   return { currentStreak, last7Days };

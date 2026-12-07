@@ -67,6 +67,11 @@ export const OPERATIONS: OperationDef[] = [
 export const DEFAULT_OPERATION: OperationType = "addition_subtraction";
 export const DEFAULT_VARIANT = "2-digit";
 
+/** The digit size to use when none, or a wrong one, is asked for. */
+export function defaultVariant(op: OperationType): string {
+  return isValidVariant(op, DEFAULT_VARIANT) ? DEFAULT_VARIANT : getOperation(op).variants[0].value;
+}
+
 export type TestMode = "practice" | "exam";
 export const DEFAULT_MODE: TestMode = "exam";
 

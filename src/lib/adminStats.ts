@@ -1,9 +1,6 @@
 import type { Student, TestResult } from "./types";
 import type { OperationType, TestMode } from "./testTypes";
-
-// Seeded once by ensureSchema() in db.ts so a fresh deployment always has
-// something to sign in with - not a real student, exclude from KPIs.
-const DEMO_STUDENT_ID = "5506";
+import { dayKey } from "./dates";
 
 export interface TopStudent {
   studentId: string;
@@ -34,14 +31,11 @@ function mean(values: number[]): number {
   return Math.round(values.reduce((sum, v) => sum + v, 0) / values.length);
 }
 
-function dayKey(iso: string): string {
-  return new Date(iso).toISOString().slice(0, 10);
-}
-
 function dayLabel(key: string): string {
   return new Date(key).toLocaleDateString(undefined, {
     month: "short",
     day: "numeric",
+    timeZone: "UTC", // the key is already an India calendar day
   });
 }
 
@@ -50,8 +44,6 @@ export function computeAdminStats(
   results: TestResult[],
   guestSessionCount: number
 ): AdminStats {
-  const realStudents = students.filter((s) => s.id !== DEMO_STUDENT_ID);
-
   const byOperation: Record<OperationType, number> = {
     addition_subtraction: 0,
     multiplication: 0,
@@ -108,7 +100,7 @@ export function computeAdminStats(
     .slice(0, 10);
 
   return {
-    totalStudents: realStudents.length,
+    totalStudents: students.length,
     totalGuestSessions: guestSessionCount,
     totalTests: results.length,
     avgScorePercent: mean(results.map((r) => r.scorePercent)),
@@ -119,7 +111,7 @@ export function computeAdminStats(
     testsPerDay,
     avgScorePerDay,
     allResults: results,
-    students: realStudents,
+    students,
     topStudents,
   };
 }

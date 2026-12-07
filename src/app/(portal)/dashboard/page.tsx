@@ -94,7 +94,7 @@ export default async function DashboardPage() {
           {streak.last7Days.map((day, i) => (
             <div key={i} className="flex flex-col items-center gap-1">
               <span className="text-[10px] font-semibold uppercase text-ink-faint">
-                {DAY_INITIALS[day.date.getDay()]}
+                {DAY_INITIALS[day.weekday]}
               </span>
               <div
                 className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${

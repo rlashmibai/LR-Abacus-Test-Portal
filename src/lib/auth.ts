@@ -7,7 +7,7 @@ import {
 } from "crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { getStudent } from "./store";
+import { getStudentById } from "./store";
 import type { Student } from "./types";
 
 export const SESSION_COOKIE = "abacus_session";
@@ -121,8 +121,21 @@ export async function getSessionStudent(): Promise<Student | null> {
   if (!payload) return null;
 
   if (payload.kind === "guest") return payload.student;
-  if (payload.kind === "student") return (await getStudent(payload.studentId)) ?? null;
+  if (payload.kind === "student") return (await getStudentById(payload.studentId)) ?? null;
   return null; // e.g. an old cookie of a kind that no longer exists
+}
+
+export function isAdmin(student: Student): boolean {
+  const adminUserId = process.env.ADMIN_USER_ID;
+  return Boolean(adminUserId) && student.userId.toLowerCase() === adminUserId!.toLowerCase();
+}
+
+/** Every admin page must call this itself, before it reads any data: a check in
+ * a layout alone does not stop the page from rendering into the response. */
+export async function requireAdminOrRedirect(): Promise<Student> {
+  const student = await requireSessionOrRedirect();
+  if (!isAdmin(student)) redirect("/dashboard");
+  return student;
 }
 
 /** For server components/pages: redirects to /login when there's no session. */

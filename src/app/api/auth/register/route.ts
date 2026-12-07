@@ -6,27 +6,17 @@ import {
   SESSION_COOKIE,
   SESSION_COOKIE_OPTIONS,
 } from "@/lib/auth";
+import { asText, readBody, newAccountProblem } from "@/lib/accountRules";
 import type { Student } from "@/lib/types";
 
 export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => ({}));
-  const userId: string = (body.userId ?? "").trim();
-  const name: string = (body.name ?? "").trim();
-  const centerName: string = (body.centerName ?? "").trim() || "Demo Center";
-  const password: string = body.password ?? "";
+  const body = await readBody(req);
+  const userId = asText(body.userId).trim();
+  const name = asText(body.name).trim();
+  const password = asText(body.password);
 
-  if (!userId || !name || !password) {
-    return NextResponse.json(
-      { error: "User ID, name, and password are required." },
-      { status: 400 }
-    );
-  }
-  if (password.length < 4) {
-    return NextResponse.json(
-      { error: "Password must be at least 4 characters." },
-      { status: 400 }
-    );
-  }
+  const problem = newAccountProblem(userId, name, password);
+  if (problem) return NextResponse.json({ error: problem }, { status: 400 });
 
   if (await isUserIdTaken(userId)) {
     return NextResponse.json(
@@ -39,7 +29,7 @@ export async function POST(req: NextRequest) {
     id: await nextStudentId(),
     userId,
     name,
-    centerName,
+    centerName: "Demo Center", // stored with every account; not shown or used
     level: "LEVEL 3", // not shown or used anywhere - tests are picked by operation/difficulty, not level
     passwordHash: hashPassword(password),
   };

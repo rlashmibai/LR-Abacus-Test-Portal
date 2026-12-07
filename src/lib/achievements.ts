@@ -1,4 +1,5 @@
 import type { TestResult } from "./types";
+import { dayKey } from "./dates";
 
 export interface Achievement {
   id: string;
@@ -26,10 +27,6 @@ function isSpeedy(r: TestResult): boolean {
   if (r.answered < r.totalQuestions) return false;
   const parMinutes = Math.max(1, Math.round((r.totalQuestions * 6) / 60));
   return r.timeTakenSeconds > 0 && r.timeTakenSeconds <= parMinutes * 60 * 0.5;
-}
-
-function dateKey(iso: string): string {
-  return new Date(iso).toDateString();
 }
 
 export function computeAchievements(results: TestResult[]): Achievement[] {
@@ -78,7 +75,7 @@ export function computeAchievements(results: TestResult[]): Achievement[] {
   const seenDays = new Set<string>();
   let streakEarnedAt: string | undefined;
   for (const r of sorted) {
-    seenDays.add(dateKey(r.submittedAt));
+    seenDays.add(dayKey(r.submittedAt));
     if (seenDays.size >= 7 && !streakEarnedAt) {
       streakEarnedAt = r.submittedAt;
       break;

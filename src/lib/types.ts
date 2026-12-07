@@ -1,9 +1,9 @@
 import type { OperationType, TestMode } from "./testTypes";
 
 export interface Student {
-  id: string; // e.g. "5506" (Student ID shown on portal)
-  userId: string; // login id, e.g. "XGDEMOL3001"
-  name: string; // display name, e.g. "XGDEMOL3"
+  id: string; // e.g. "STUD_001" (Student ID shown on portal)
+  userId: string; // login id chosen by the student
+  name: string; // display name
   centerName: string;
   level: string; // stored with every account; not shown or used to pick tests
   passwordHash?: string; // "<salt>:<hash>", absent for guest sessions

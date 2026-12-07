@@ -17,6 +17,7 @@ import {
   getDailyVisitors,
 } from "@/lib/store";
 import { computeAdminStats } from "@/lib/adminStats";
+import { requireAdminOrRedirect } from "@/lib/auth";
 import { BRAND_NAME } from "@/lib/brand";
 import StatCard from "@/components/dashboard/StatCard";
 import BreakdownCard from "@/components/dashboard/BreakdownCard";
@@ -77,6 +78,7 @@ export default async function AdminPage({
 }: {
   searchParams: Promise<{ page?: string; viewsPage?: string }>;
 }) {
+  await requireAdminOrRedirect(); // must stay first - see lib/auth.ts
   const [
     students,
     results,

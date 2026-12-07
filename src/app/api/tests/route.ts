@@ -4,7 +4,7 @@ import { saveSession, newId } from "@/lib/store";
 import { generateQuestions } from "@/lib/questions";
 import {
   DEFAULT_OPERATION,
-  DEFAULT_VARIANT,
+  defaultVariant,
   DEFAULT_MODE,
   DEFAULT_QUESTION_COUNT,
   DEFAULT_ROW_COUNT,
@@ -16,6 +16,7 @@ import {
   operationLabel,
   durationForQuestionCount,
 } from "@/lib/testTypes";
+import { asText, readBody } from "@/lib/accountRules";
 import type { TestSession, PublicTestSession } from "@/lib/types";
 
 function toPublic(session: TestSession): PublicTestSession {
@@ -36,11 +37,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   }
 
-  const body = await req.json().catch(() => ({}));
+  const body = await readBody(req);
 
-  const operation = isValidOperation(body.operation) ? body.operation : DEFAULT_OPERATION;
-  const variant = isValidVariant(operation, body.variant) ? body.variant : DEFAULT_VARIANT;
-  const mode = isValidMode(body.mode) ? body.mode : DEFAULT_MODE;
+  const wantedOperation = asText(body.operation);
+  const wantedVariant = asText(body.variant);
+  const wantedMode = asText(body.mode);
+  const operation = isValidOperation(wantedOperation) ? wantedOperation : DEFAULT_OPERATION;
+  const variant = isValidVariant(operation, wantedVariant) ? wantedVariant : defaultVariant(operation);
+  const mode = isValidMode(wantedMode) ? wantedMode : DEFAULT_MODE;
   const totalQuestions = isValidQuestionCount(Number(body.questionCount))
     ? Number(body.questionCount)
     : DEFAULT_QUESTION_COUNT;

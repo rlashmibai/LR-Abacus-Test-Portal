@@ -7,7 +7,7 @@ import {
   isValidQuestionCount,
   isValidRowCount,
   DEFAULT_OPERATION,
-  DEFAULT_VARIANT,
+  defaultVariant,
   DEFAULT_MODE,
   DEFAULT_QUESTION_COUNT,
   DEFAULT_ROW_COUNT,
@@ -33,7 +33,7 @@ export default async function InstructionsPage({
   const params = await searchParams;
 
   const operation = isValidOperation(params.operation) ? params.operation : DEFAULT_OPERATION;
-  const variant = isValidVariant(operation, params.variant) ? params.variant! : DEFAULT_VARIANT;
+  const variant = isValidVariant(operation, params.variant) ? params.variant! : defaultVariant(operation);
   const mode: TestMode = isValidMode(params.mode) ? params.mode : DEFAULT_MODE;
   const questionCount = isValidQuestionCount(Number(params.questionCount))
     ? Number(params.questionCount)
