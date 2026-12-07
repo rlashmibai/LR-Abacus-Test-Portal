@@ -409,7 +409,7 @@ export default async function Home() {
                   </Link>
                   <GuestCtaButton className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-dashed border-brand/40 bg-brand-soft px-6 py-3.5 text-sm font-semibold text-brand transition hover:bg-brand-soft/70 disabled:cursor-not-allowed disabled:opacity-70" />
                 </div>
-                <p className="mt-3 text-sm text-ink-soft">A free account saves your progress.</p>
+                <p className="mt-3 text-sm text-ink-soft">Creating an account saves your progress.</p>
               </div>
             )}
           </div>
@@ -562,15 +562,19 @@ export default async function Home() {
       {/* Personal-use disclaimer - keeps the site's voice honest: a mom's
           project, not a business. */}
       <section className="bg-brand-soft py-16 text-center">
-        <div className="mx-auto max-w-2xl px-4 md:px-8">
+        <div className="mx-auto max-w-5xl px-4 md:px-8">
           <h2 className="font-display text-[2rem] font-semibold sm:text-4xl text-ink">
             Disclaimer
           </h2>
-          <p className="mt-4 text-base text-ink-soft">
-            I built this site just for my son&apos;s abacus practice -
-            not as a business. It&apos;s my first application built using
-            Mr. Claude Code, and it&apos;s free for anyone to use, always
-            will be, no strings attached.
+          {/* Two lines on a computer screen; narrower screens wrap as needed. */}
+          <p className="mx-auto mt-4 max-w-2xl text-base text-ink-soft lg:max-w-none">
+            <span className="lg:block">
+              I built this site just for my son&apos;s abacus practice - not as a business.
+            </span>{" "}
+            <span className="lg:block">
+              It&apos;s my first application built using Mr. Claude Code, and it&apos;s free
+              for anyone to use, always will be, no strings attached.
+            </span>
           </p>
           <Link
             href="/contact"
@@ -612,7 +616,7 @@ export default async function Home() {
                   </Link>
                   <GuestCtaButton className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-dashed border-white/40 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-70" />
                 </div>
-                <p className="mt-3 text-sm text-white/80">A free account saves your progress.</p>
+                <p className="mt-3 text-sm text-white/80">Creating an account saves your progress.</p>
               </div>
             )}
           </div>
