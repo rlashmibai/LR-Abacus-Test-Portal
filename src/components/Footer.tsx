@@ -10,14 +10,14 @@ export default function Footer() {
           Created and designed with love by Lashmi Bai Ravindrapandian ·
           Built with Mr. Claude Code
         </p>
-        <nav className="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-sm">
-          <Link href="/disclaimer" className="text-ink-soft underline-offset-4 hover:text-brand hover:underline">
+        <nav className="mt-1 flex flex-wrap items-center justify-center gap-x-6 text-sm">
+          <Link href="/disclaimer" className="py-2.5 text-ink-soft underline-offset-4 hover:text-brand hover:underline">
             Disclaimer
           </Link>
-          <Link href="/privacy-policy" className="text-ink-soft underline-offset-4 hover:text-brand hover:underline">
+          <Link href="/privacy-policy" className="py-2.5 text-ink-soft underline-offset-4 hover:text-brand hover:underline">
             Privacy Policy
           </Link>
-          <Link href="/cookie-policy" className="text-ink-soft underline-offset-4 hover:text-brand hover:underline">
+          <Link href="/cookie-policy" className="py-2.5 text-ink-soft underline-offset-4 hover:text-brand hover:underline">
             Cookie Policy
           </Link>
         </nav>

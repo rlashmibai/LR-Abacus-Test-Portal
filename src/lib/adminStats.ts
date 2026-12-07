@@ -1,6 +1,6 @@
 import type { Student, TestResult } from "./types";
 import type { OperationType, TestMode } from "./testTypes";
-import { dayKey } from "./dates";
+import { APP_LOCALE, dayKey } from "./dates";
 
 export interface TopStudent {
   studentId: string;
@@ -32,7 +32,7 @@ function mean(values: number[]): number {
 }
 
 function dayLabel(key: string): string {
-  return new Date(key).toLocaleDateString(undefined, {
+  return new Date(key).toLocaleDateString(APP_LOCALE, {
     month: "short",
     day: "numeric",
     timeZone: "UTC", // the key is already an India calendar day

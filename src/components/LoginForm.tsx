@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { User, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
+import { User, Lock, Eye, EyeOff, Loader2, ArrowRight } from "lucide-react";
 import AuthShell from "./AuthShell";
 
 export default function LoginForm({
@@ -106,7 +106,7 @@ export default function LoginForm({
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="text-ink-faint hover:text-ink-soft"
+              className="-m-2.5 p-2.5 text-ink-faint hover:text-ink-soft"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -122,10 +122,10 @@ export default function LoginForm({
         )}
 
         <div className="flex items-center justify-between text-sm">
-          <Link href="/change-password" className="font-medium text-brand hover:underline">
+          <Link href="/change-password" className="-my-2.5 py-2.5 font-medium text-brand hover:underline">
             Forgot password?
           </Link>
-          <Link href="/register" className="font-medium text-brand hover:underline">
+          <Link href="/register" className="-my-2.5 py-2.5 font-medium text-brand hover:underline">
             Register instead
           </Link>
         </div>
@@ -160,14 +160,17 @@ export default function LoginForm({
         {guestLoading ? (
           <>
             <Loader2 size={16} className="animate-spin" />
-            Setting up demo...
+            Setting up...
           </>
         ) : (
-          "Try instant access as a guest"
+          <>
+            Try It Free - No Sign-Up
+            <ArrowRight size={16} />
+          </>
         )}
       </button>
       <p className="mt-2 text-center text-xs text-ink-faint">
-        No sign-up needed - jump straight into a practice test.
+        Jump straight into a practice test.
       </p>
     </AuthShell>
   );

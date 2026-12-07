@@ -45,15 +45,12 @@ export default async function InstructionsPage({
   const durationMinutes = durationForQuestionCount(questionCount);
 
   const rules = [
-    "Update your browser to the latest version before starting.",
     isExam
-      ? `Total duration of the examination is ${durationMinutes} Minutes.`
-      : "Practice mode is untimed - take as long as you need.",
-    "Works best in Google Chrome or Mozilla Firefox.",
-    "No webcam is needed for this examination.",
-    `${questionCount} questions · 1 mark each · No negative marking.`,
-    "You can answer questions in any order.",
-    "If you finish early, click the Submit button to end the test.",
+      ? `You have ${durationMinutes} minutes.`
+      : "There is no time limit. Take as long as you need.",
+    `${questionCount} questions, 1 mark each. A wrong answer does not lose marks.`,
+    "You can answer in any order.",
+    "Finished early? Press the Submit button.",
   ];
 
   return (
@@ -142,7 +139,7 @@ function InfoCard({
       <div className="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-brand-soft text-brand">
         {icon}
       </div>
-      <p className="text-[11px] uppercase tracking-wide text-ink-faint">
+      <p className="text-xs uppercase tracking-wide text-ink-soft">
         {label}
       </p>
       <p className="mt-0.5 text-sm font-bold text-ink">{value}</p>

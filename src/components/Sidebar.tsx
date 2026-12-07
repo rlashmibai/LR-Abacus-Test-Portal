@@ -48,13 +48,13 @@ export default function Sidebar({
       >
         {BRAND_SHORT}
       </Link>
-      <div className="flex items-center justify-between gap-2 px-4 py-4 md:gap-3 md:px-5">
+      <div className="flex items-center justify-between gap-2 px-4 py-4 lg:gap-3 lg:px-5">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-lg font-semibold text-white">
             {initials(studentName)}
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-ink max-md:truncate">
+            <p className="break-words text-sm font-semibold text-ink">
               Hi, {studentName}!
             </p>
             <p className="text-xs text-ink-soft">Let&apos;s play with numbers! 🎯</p>
@@ -62,7 +62,7 @@ export default function Sidebar({
         </div>
         <button
           onClick={onClose}
-          className="rounded-md p-1 text-ink-faint hover:bg-paper md:hidden"
+          className="rounded-md p-1 text-ink-faint hover:bg-paper lg:hidden"
           aria-label="Close menu"
         >
           <X size={18} />
@@ -126,18 +126,18 @@ export default function Sidebar({
       {/* Desktop - sticky + its own viewport height, so it never stretches
           to match a taller main-content column and push the quote card
           below the fold. */}
-      <aside className="sticky top-0 z-10 hidden h-screen w-72 shrink-0 overflow-y-auto border-r border-line print:hidden md:block">
+      <aside className="sticky top-0 z-10 hidden h-screen w-72 shrink-0 overflow-y-auto border-r border-line print:hidden lg:block">
         {content}
       </aside>
 
       {/* Mobile drawer */}
       {open && (
-        <div className="fixed inset-0 z-40 md:hidden">
+        <div className="fixed inset-0 z-40 lg:hidden">
           <div
             className="absolute inset-0 bg-ink/40"
             onClick={onClose}
           />
-          <div className="absolute inset-y-0 left-0 w-72 shadow-xl">
+          <div className="absolute inset-y-0 left-0 w-72 overflow-y-auto bg-surface shadow-xl">
             {content}
           </div>
         </div>

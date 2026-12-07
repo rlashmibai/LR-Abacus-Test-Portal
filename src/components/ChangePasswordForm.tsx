@@ -134,7 +134,7 @@ export default function ChangePasswordForm({
           </form>
 
           <p className="mt-5 text-center text-sm text-ink-soft">
-            <Link href="/login" className="font-medium text-brand hover:underline">
+            <Link href="/login" className="inline-block py-2 font-medium text-brand hover:underline">
               Back to Sign In
             </Link>
           </p>

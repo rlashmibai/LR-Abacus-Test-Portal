@@ -76,18 +76,18 @@ export default function TestSetupForm() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-line md:p-8">
+      <section className="rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-line sm:p-6 md:p-8">
         <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-ink-faint">
           1. Operation
         </h3>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {OPERATIONS.map((op) => {
             const active = op.value === operation;
             return (
               <button
                 key={op.value}
                 onClick={() => selectOperation(op.value)}
-                className={`rounded-2xl border-2 p-4 text-left transition ${
+                className={`min-w-0 rounded-2xl border-2 p-2.5 text-left sm:p-4 transition ${
                   active
                     ? "border-brand bg-brand-soft"
                     : "border-line hover:border-brand/40 hover:bg-paper"
@@ -95,14 +95,14 @@ export default function TestSetupForm() {
               >
                 <div className="text-2xl">{op.icon}</div>
                 <p className="mt-2 text-sm font-bold text-ink">{op.label}</p>
-                <p className="mt-1 text-xs text-ink-soft">{op.description}</p>
+                <p className="mt-1 text-xs text-ink-soft max-sm:hidden">{op.description}</p>
               </button>
             );
           })}
         </div>
       </section>
 
-      <section className="rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-line md:p-8">
+      <section className="rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-line sm:p-6 md:p-8">
         <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-ink-faint">
           2. Digit Size
         </h3>
@@ -119,21 +119,23 @@ export default function TestSetupForm() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div
+            className={`grid gap-3 ${activeOperation.variants.length === 2 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-3"}`}
+          >
             {activeOperation.variants.map((v) => {
               const active = v.value === variant;
               return (
                 <button
                   key={v.value}
                   onClick={() => setVariant(v.value)}
-                  className={`rounded-2xl border-2 p-4 text-left transition ${
+                  className={`rounded-2xl border-2 p-3 text-center transition sm:p-4 sm:text-left ${
                     active
                       ? "border-brand bg-brand-soft"
                       : "border-line hover:border-brand/40 hover:bg-paper"
                   }`}
                 >
-                  <p className="text-sm font-bold text-ink">{v.label}</p>
-                  <p className="mt-1 text-xs text-ink-soft">Example: {v.example}</p>
+                  <p className="whitespace-nowrap text-sm font-bold text-ink">{v.label}</p>
+                  <p className="mt-1 text-xs text-ink-soft max-sm:hidden">Example: {v.example}</p>
                 </button>
               );
             })}
@@ -142,7 +144,7 @@ export default function TestSetupForm() {
       </section>
 
       {showRows && (
-        <section className="rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-line md:p-8">
+        <section className="rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-line sm:p-6 md:p-8">
           <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-ink-faint">
             3. Rows per Question
           </h3>
@@ -193,7 +195,7 @@ export default function TestSetupForm() {
         </p>
       </section>
 
-      <section className="rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-line md:p-8">
+      <section className="rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-line sm:p-6 md:p-8">
         <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-ink-faint">
           {questionsStep}. Number of Questions
         </h3>
@@ -218,7 +220,7 @@ export default function TestSetupForm() {
         </div>
       </section>
 
-      <section className="rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-line md:p-8">
+      <section className="rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-line sm:p-6 md:p-8">
         <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-ink-faint">
           {modeStep}. Practice or Exam
         </h3>
@@ -253,10 +255,14 @@ export default function TestSetupForm() {
         </div>
       </section>
 
-      <div className="flex justify-center pb-4">
+      {/* On a phone this stays at the bottom of the screen while choosing. */}
+      <div
+        data-bottom-bar
+        className="flex justify-center pb-4 max-sm:sticky max-sm:bottom-0 max-sm:z-30 max-sm:-mx-4 max-sm:-mb-20 max-sm:border-t max-sm:border-line max-sm:bg-surface max-sm:px-4 max-sm:pt-3 max-sm:pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+      >
         <button
           onClick={handleCreateTest}
-          className="inline-flex items-center gap-2 rounded-xl bg-brand px-8 py-3.5 text-sm font-semibold text-white transition hover:bg-brand-dark"
+          className="inline-flex items-center justify-center gap-2 rounded-xl max-sm:w-full bg-brand px-8 py-3.5 text-sm font-semibold text-white transition hover:bg-brand-dark"
         >
           Create Test
           <ArrowRight size={16} />

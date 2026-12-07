@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { Loader2, ArrowRight } from "lucide-react";
 
 export default function GuestCtaButton({ className }: { className?: string }) {
   const router = useRouter();
@@ -28,7 +28,10 @@ export default function GuestCtaButton({ className }: { className?: string }) {
           Setting up...
         </>
       ) : (
-        "Try It Free - No Sign-Up"
+        <>
+          Try It Free - No Sign-Up
+          <ArrowRight size={16} />
+        </>
       )}
     </button>
   );

@@ -131,7 +131,7 @@ export default function RegisterForm({ quote }: { quote: string }) {
 
       <p className="mt-5 text-center text-sm text-ink-soft">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-brand hover:underline">
+        <Link href="/login" className="inline-block py-2 font-medium text-brand hover:underline">
           Sign In
         </Link>
       </p>

@@ -4,6 +4,7 @@ import { User, FileText } from "lucide-react";
 import { getResult } from "@/lib/store";
 import { requireSessionOrRedirect } from "@/lib/auth";
 import AbacusIllustration from "@/components/AbacusIllustration";
+import AnswerFilter from "@/components/AnswerFilter";
 import { formatDateTime } from "@/lib/dates";
 import { formatRow } from "@/lib/formatRow";
 
@@ -34,9 +35,10 @@ export default async function ResultDetailPage({
   return (
     <div className="w-full space-y-6">
       <section className="relative overflow-hidden rounded-3xl bg-brand-soft p-6 sm:p-8">
-        <AbacusIllustration className="pointer-events-none absolute -bottom-6 -left-6 hidden h-32 w-32 opacity-40 lg:block" />
-        <div className="relative flex flex-wrap items-center justify-between gap-6 max-sm:flex-col max-sm:text-center">
-          <div>
+        <div className="relative flex items-center justify-between gap-6 max-sm:flex-col max-sm:text-center">
+          <div className="flex min-w-0 items-center gap-5">
+          <AbacusIllustration className="hidden h-28 w-28 shrink-0 opacity-60 lg:block" />
+          <div className="min-w-0">
             <span className="inline-block rounded-full bg-white px-3 py-1 text-xs font-bold tracking-wide text-brand">
               RESULT DETAILS
             </span>
@@ -47,8 +49,9 @@ export default async function ResultDetailPage({
               {result.studentName} · {result.operationLabel ?? result.level}
             </p>
           </div>
+          </div>
 
-          <div className="flex flex-col items-center">
+          <div className="flex shrink-0 flex-col items-center">
             <div
               className="flex h-28 w-28 items-center justify-center rounded-full"
               style={{
@@ -59,7 +62,7 @@ export default async function ResultDetailPage({
                 <span className="text-2xl font-extrabold text-ink">
                   {result.score}
                 </span>
-                <span className="text-[11px] text-ink-faint">
+                <span className="text-xs text-ink-soft">
                   /{result.totalMarks}
                 </span>
               </div>
@@ -71,7 +74,7 @@ export default async function ResultDetailPage({
         </div>
       </section>
 
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <Stat label="Total Questions" value={result.totalQuestions} tone="brand" />
         <Stat label="Answered" value={result.answered} tone="good" />
         <Stat label="Unanswered" value={result.unanswered} tone="gold" />
@@ -80,7 +83,7 @@ export default async function ResultDetailPage({
           label="Time Taken"
           value={formatClock(result.timeTakenSeconds)}
           tone="good"
-          className="max-sm:col-span-2"
+          className="max-lg:col-span-2"
         />
       </section>
 
@@ -110,31 +113,36 @@ export default async function ResultDetailPage({
             <span className="flex items-center gap-1 text-ink-faint">- Skipped</span>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+        <AnswerFilter
+          missed={result.breakdown.filter((b) => !b.isCorrect).length}
+          total={result.breakdown.length}
+        >
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] sm:gap-4 xl:grid-cols-6">
           {result.breakdown.map((b) => {
             const skipped = b.givenAnswer === null;
             return (
               <div
                 key={b.qNo}
-                className={`flex flex-col rounded-xl border p-3 text-sm sm:p-4 ${
+                data-right={b.isCorrect}
+                className={`flex flex-col rounded-xl border p-3 text-sm sm:px-2.5 ${
                   b.isCorrect || skipped
                     ? "border-line bg-white"
                     : "border-bad bg-bad-soft"
                 }`}
               >
                 <p className="mb-2 font-bold text-brand">Q.{b.qNo}</p>
-                <div className="mb-3 space-y-1 text-right font-mono font-semibold text-ink">
+                <div className="mb-3 space-y-1 text-right font-mono font-semibold text-ink max-sm:mx-auto max-sm:w-fit">
                   {b.values.map((v, i) => (
-                    <div key={i}>{formatRow(b.opKind ?? result.operation, v, i, b.signs[i])}</div>
+                    <div key={i} className="whitespace-nowrap">{formatRow(b.opKind ?? result.operation, v, i, b.signs[i])}</div>
                   ))}
                 </div>
                 <div className="mt-auto space-y-2">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-x-1 gap-y-1">
                     <span className={`whitespace-nowrap ${skipped ? "text-ink-faint" : b.isCorrect ? "text-ink-soft" : "text-bad"}`}>
                       {!skipped && !b.isCorrect ? "✗ You" : "You"}
                     </span>
                     <span
-                      className={`rounded-md px-2 py-1 font-bold ${
+                      className={`ml-auto rounded-md px-1.5 py-1 font-bold ${
                         skipped
                           ? "bg-paper text-ink-faint"
                           : b.isCorrect
@@ -145,11 +153,11 @@ export default async function ResultDetailPage({
                       {skipped ? "-" : b.givenAnswer}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-x-1 gap-y-1">
                     <span className={`whitespace-nowrap ${skipped ? "text-ink-faint" : b.isCorrect ? "text-good" : "text-ink-soft"}`}>
                       {skipped ? "- Skipped" : b.isCorrect ? "✓ Correct" : "Correct"}
                     </span>
-                    <span className="rounded-md bg-good-soft px-2 py-1 font-bold text-good">
+                    <span className="ml-auto rounded-md bg-good-soft px-1.5 py-1 font-bold text-good">
                       {b.correctAnswer}
                     </span>
                   </div>
@@ -158,12 +166,19 @@ export default async function ResultDetailPage({
             );
           })}
         </div>
+        </AnswerFilter>
       </section>
 
-      <div className="flex justify-center pb-6">
+      <div className="flex flex-col gap-3 pb-6 sm:flex-row sm:justify-center">
+        <Link
+          href="/test-setup"
+          className="rounded-xl bg-brand px-6 py-2.5 text-center text-sm font-semibold text-white hover:bg-brand-dark"
+        >
+          Try another test
+        </Link>
         <Link
           href="/results"
-          className="rounded-xl bg-paper px-6 py-2.5 text-sm font-semibold text-ink-soft hover:bg-brand-soft hover:text-brand"
+          className="rounded-xl bg-paper px-6 py-2.5 text-center text-sm font-semibold text-ink-soft ring-1 ring-line hover:bg-brand-soft hover:text-brand"
         >
           Back to Results
         </Link>
@@ -191,7 +206,7 @@ function Stat({
 }) {
   return (
     <div className={`rounded-2xl p-4 text-center shadow-sm ring-1 ring-line ${TONES[tone]} ${className}`}>
-      <p className="text-[11px] font-semibold uppercase tracking-wide opacity-70">
+      <p className="text-xs font-semibold uppercase tracking-wide opacity-80">
         {label}
       </p>
       <p className="mt-1 text-xl font-extrabold">{value}</p>
@@ -209,7 +224,7 @@ function InfoCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-line sm:p-6">
+    <div className="min-w-0 rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-line sm:p-6">
       <div className="mb-4 flex items-center gap-3">
         <div className="rounded-xl bg-brand-soft p-2 text-brand">{icon}</div>
         <h3 className="font-display text-base font-semibold text-ink">{title}</h3>
@@ -223,7 +238,7 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-4 py-3 text-sm">
       <dt className="shrink-0 text-ink-soft">{label}</dt>
-      <dd className="text-right font-semibold text-ink">{value}</dd>
+      <dd className="min-w-0 break-words text-right font-semibold text-ink">{value}</dd>
     </div>
   );
 }

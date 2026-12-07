@@ -29,6 +29,7 @@ import Pagination from "@/components/dashboard/Pagination";
 import EmptyNote from "@/components/dashboard/EmptyNote";
 import { stackedMd, stackedLg } from "@/components/dashboard/stackedTable";
 import { formatLocation } from "@/lib/geo";
+import { formatDate, formatDateTime } from "@/lib/dates";
 import { VIEWER_LABELS, type ViewerKind } from "@/lib/visitor";
 
 export const metadata: Metadata = {
@@ -43,28 +44,6 @@ const OPERATION_LABELS: Record<string, string> = {
 };
 
 const PAGE_SIZE = 20;
-
-// This page renders on the server, which defaults to UTC regardless of
-// who's viewing it - pin every date/time shown here to IST explicitly
-// so it always reflects the site owner's timezone.
-const IST = "Asia/Kolkata";
-
-function formatDate(iso: string) {
-  return (
-    new Date(iso).toLocaleString(undefined, {
-      dateStyle: "medium",
-      timeStyle: "short",
-      timeZone: IST,
-    }) + " IST"
-  );
-}
-
-function formatDateOnly(iso: string) {
-  return new Date(iso).toLocaleDateString(undefined, {
-    dateStyle: "medium",
-    timeZone: IST,
-  });
-}
 
 function formatClock(totalSeconds: number) {
   const s = Math.max(0, Math.round(totalSeconds));
@@ -250,7 +229,7 @@ export default async function AdminPage({
                 <td data-label="Mode" className={`py-2.5 pr-4 text-ink-soft capitalize ${stackedLg.cell}`}>{r.mode}</td>
                 <td data-label="Score" className={`py-2.5 pr-4 font-semibold text-ink ${stackedLg.cell}`}>{r.scorePercent}%</td>
                 <td data-label="Time" className={`py-2.5 pr-4 text-ink-soft ${stackedLg.cell}`}>{formatClock(r.timeTakenSeconds)}</td>
-                <td data-label="Submitted" className={`py-2.5 text-ink-soft ${stackedLg.cell}`}>{formatDate(r.submittedAt)}</td>
+                <td data-label="Submitted" className={`py-2.5 text-ink-soft ${stackedLg.cell}`}>{formatDateTime(r.submittedAt)}</td>
               </tr>
             ))}
           </tbody>
@@ -289,7 +268,7 @@ export default async function AdminPage({
                   data-label="Date & Time"
                   className={`py-2.5 pr-4 text-ink-soft ${stackedMd.cell}`}
                 >
-                  {formatDate(v.viewedAt)}
+                  {formatDateTime(v.viewedAt)}
                 </td>
                 <td data-label="Location" className={`py-2.5 pr-4 text-ink-soft ${stackedMd.cell}`}>
                   {formatLocation(v.city, v.country) ?? "-"}
@@ -336,7 +315,7 @@ export default async function AdminPage({
                 <td data-label="Name" className={`py-2.5 pr-4 font-medium text-ink ${stackedMd.cell}`}>{s.name}</td>
                 <td data-label="User ID" className={`py-2.5 pr-4 text-ink-soft ${stackedMd.cell}`}>{s.userId}</td>
                 <td data-label="Registered" className={`py-2.5 text-ink-soft ${stackedMd.cell}`}>
-                  {s.createdAt ? formatDateOnly(s.createdAt) : "-"}
+                  {s.createdAt ? formatDate(s.createdAt) : "-"}
                 </td>
               </tr>
             ))}

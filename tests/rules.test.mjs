@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { markAnswers, recordedSeconds } from "../src/lib/marking.ts";
 import { asText, readBody, newAccountProblem, passwordProblem } from "../src/lib/accountRules.ts";
-import { dayKey, shiftDay, formatDateTime } from "../src/lib/dates.ts";
+import { dayKey, shiftDay, formatDate, formatDateTime } from "../src/lib/dates.ts";
 import { computeStreakInfo } from "../src/lib/streak.ts";
 
 const questions = [1, 2, 3, 4].map((qNo) => ({ qNo, values: [qNo, 2], signs: [1, 1], answer: qNo * 2 }));
@@ -63,4 +63,9 @@ test("the admin page checks for the admin before it reads any data", () => {
   const guard = body.indexOf("await requireAdminOrRedirect()");
   assert.ok(guard > 0, "guard is missing");
   assert.ok(guard < body.indexOf("getStudents()"), "guard must come before data is read");
+});
+
+test("dates read as day, short month, year", () => {
+  assert.equal(formatDate("2026-12-07T05:00:00Z"), "7 Dec 2026");
+  assert.match(formatDateTime("2026-12-07T05:00:00Z"), /^7 Dec 2026.*10:30.*IST$/);
 });

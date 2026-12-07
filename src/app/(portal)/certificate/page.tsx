@@ -42,7 +42,7 @@ export default async function CertificatePage() {
         <p className="mt-1 text-ink-soft">Print it, save it as a PDF, or just show it off.</p>
       </div>
 
-      <div className="relative overflow-hidden rounded-3xl border-4 border-double border-brand bg-surface p-10 shadow-sm print:border-2 print:shadow-none md:p-16">
+      <div className="relative overflow-hidden rounded-3xl border-4 border-double border-brand bg-surface p-5 shadow-sm print:border-2 print:shadow-none sm:p-10 md:p-16">
         <AbacusIllustration className="pointer-events-none absolute -bottom-8 -right-8 h-40 w-40 opacity-10" />
         <AbacusIllustration className="pointer-events-none absolute -left-8 -top-8 h-40 w-40 opacity-10" />
 
@@ -55,14 +55,14 @@ export default async function CertificatePage() {
             <Award size={30} className="text-gold" />
           </div>
 
-          <h1 className="font-display text-3xl font-semibold text-ink md:text-4xl">
+          <h1 className="font-display text-2xl font-semibold text-ink sm:text-3xl md:text-4xl">
             Certificate of Achievement
           </h1>
 
           <p className="mt-8 text-sm uppercase tracking-wide text-ink-faint">
             This certifies that
           </p>
-          <p className="mt-2 font-display text-4xl font-semibold italic text-brand md:text-5xl">
+          <p className="mt-2 break-words font-display text-3xl font-semibold italic text-brand sm:text-4xl md:text-5xl">
             {student.name}
           </p>
 
@@ -79,11 +79,11 @@ export default async function CertificatePage() {
         </div>
       </div>
 
-      <div className="flex justify-center gap-3 pb-4 print:hidden">
+      <div className="flex flex-col gap-3 pb-4 sm:flex-row sm:justify-center print:hidden">
         <PrintButton />
         <Link
           href="/achievements"
-          className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-6 py-3 text-sm font-semibold text-ink-soft hover:bg-paper"
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-surface px-6 py-3 text-sm font-semibold text-ink-soft hover:bg-paper"
         >
           Back to Achievements
         </Link>

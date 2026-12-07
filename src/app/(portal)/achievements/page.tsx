@@ -51,7 +51,7 @@ export default async function AchievementsPage() {
             className={`rounded-2xl p-3 text-center shadow-sm ring-1 sm:p-5 ${
               a.earned
                 ? "bg-surface ring-line [animation:badge-pop_0.5s_ease-out]"
-                : "bg-surface ring-line opacity-70"
+                : "bg-paper ring-line"
             }`}
           >
             <div
@@ -61,10 +61,12 @@ export default async function AchievementsPage() {
             >
               {a.earned ? a.icon : <Lock size={22} className="text-ink-faint" />}
             </div>
-            <p className="mt-3 font-display text-base font-semibold text-ink">{a.label}</p>
+            <p className={`mt-3 font-display text-base font-semibold ${a.earned ? "text-ink" : "text-ink-soft"}`}>
+              {a.label}
+            </p>
             <p className="mt-1 text-xs text-ink-soft">{a.description}</p>
             {a.earned && a.earnedAt && (
-              <p className="mt-2 text-[11px] font-semibold text-good">
+              <p className="mt-2 text-xs font-semibold text-good">
                 Earned {formatDate(a.earnedAt)}
               </p>
             )}

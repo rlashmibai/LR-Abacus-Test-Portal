@@ -23,6 +23,7 @@ export default function ScrollToTopButton() {
   return (
     <button
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      data-scroll-top
       aria-label="Back to top"
       title="Back to top"
       className="fixed bottom-6 right-6 z-40 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand text-white shadow-lg transition hover:bg-brand-dark print:hidden"

@@ -45,7 +45,7 @@ export default function TopBar({
             desktop, so a toggle there wouldn't do anything. */}
         <button
           onClick={onMenuClick}
-          className="rounded-lg bg-paper p-2 text-ink-soft hover:bg-brand-soft md:hidden"
+          className="rounded-lg bg-paper p-2 text-ink-soft hover:bg-brand-soft lg:hidden"
           aria-label="Toggle menu"
         >
           <Menu size={18} />
@@ -58,7 +58,7 @@ export default function TopBar({
         >
           <Home size={18} />
         </Link>
-        <h1 className="font-display text-lg font-semibold text-brand">
+        <h1 className="whitespace-nowrap font-display text-lg font-semibold text-brand">
           {titleFor(pathname)}
         </h1>
       </div>

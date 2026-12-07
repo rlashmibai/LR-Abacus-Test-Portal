@@ -371,7 +371,7 @@ export default async function Home() {
 
       {/* Hero */}
       <section className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 py-16 md:grid-cols-2 md:px-8 md:py-24">
-        <div>
+        <div className="max-md:text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-3 py-1 text-xs font-semibold text-ink">
             <Sparkles size={13} />
             100% FREE ABACUS PRACTICE TEST
@@ -379,15 +379,15 @@ export default async function Home() {
           <h1 className="mt-5 text-balance font-display text-4xl font-semibold leading-tight text-ink md:text-5xl">
             Where fast fingers grow into faster minds
           </h1>
-          <p className="mt-5 max-w-lg text-lg text-ink-soft">
+          <p className="mt-5 max-w-lg text-lg text-ink-soft max-md:mx-auto">
             {BRAND_NAME} - a free, simple practice tool built by a mother
             for her son, helping him practise abacus speed and accuracy,
             one test at a time.
           </p>
-          <p className="mt-3 max-w-lg font-display text-base italic text-ink-soft">
+          <p className="mt-3 max-w-lg font-display text-base italic text-ink-soft max-md:mx-auto">
             Dedicated to all the lovely abacus students fingering every day.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-8 flex flex-wrap items-center gap-3 max-md:justify-center">
             {student ? (
               <Link
                 href="/test-setup"
@@ -397,16 +397,20 @@ export default async function Home() {
                 <ArrowRight size={16} />
               </Link>
             ) : (
-              <>
-                <Link
-                  href="/register"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl sm:w-auto bg-brand px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-brand-dark"
-                >
-                  Create Free Account - Sign In To Save Your Progress
-                  <ArrowRight size={16} />
-                </Link>
-                <GuestCtaButton className="inline-flex w-full items-center justify-center gap-2 rounded-xl sm:w-auto border border-dashed border-brand/40 bg-brand-soft px-6 py-3.5 text-sm font-semibold text-brand transition hover:bg-brand-soft/70 disabled:cursor-not-allowed disabled:opacity-70" />
-              </>
+              <div className="w-full">
+                {/* A grid, so both buttons are always the same width. */}
+                <div className="grid gap-3 max-md:mx-auto sm:w-fit sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+                  <Link
+                    href="/register"
+                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-brand bg-brand px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-brand-dark"
+                  >
+                    Create Free Account
+                    <ArrowRight size={16} />
+                  </Link>
+                  <GuestCtaButton className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-dashed border-brand/40 bg-brand-soft px-6 py-3.5 text-sm font-semibold text-brand transition hover:bg-brand-soft/70 disabled:cursor-not-allowed disabled:opacity-70" />
+                </div>
+                <p className="mt-3 text-sm text-ink-soft">A free account saves your progress.</p>
+              </div>
             )}
           </div>
         </div>
@@ -570,7 +574,7 @@ export default async function Home() {
           </p>
           <Link
             href="/contact"
-            className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"
+            className="mt-3 inline-flex items-center gap-1.5 py-2 text-sm font-semibold text-brand hover:underline"
           >
             Found a bug or have feedback? Get in touch
           </Link>
@@ -597,16 +601,19 @@ export default async function Home() {
                 <ArrowRight size={16} />
               </Link>
             ) : (
-              <>
-                <Link
-                  href="/register"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl sm:w-auto bg-white px-6 py-3.5 text-sm font-semibold text-brand transition hover:bg-gold-soft"
-                >
-                  Create Free Account - Sign In To Save Your Progress
-                  <ArrowRight size={16} />
-                </Link>
-                <GuestCtaButton className="inline-flex w-full items-center justify-center gap-2 rounded-xl sm:w-auto border border-dashed border-white/40 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-70" />
-              </>
+              <div className="w-full">
+                <div className="mx-auto grid gap-3 sm:w-fit sm:grid-cols-2">
+                  <Link
+                    href="/register"
+                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white bg-white px-6 py-3.5 text-sm font-semibold text-brand transition hover:bg-gold-soft"
+                  >
+                    Create Free Account
+                    <ArrowRight size={16} />
+                  </Link>
+                  <GuestCtaButton className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-dashed border-white/40 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-70" />
+                </div>
+                <p className="mt-3 text-sm text-white/80">A free account saves your progress.</p>
+              </div>
             )}
           </div>
         </div>

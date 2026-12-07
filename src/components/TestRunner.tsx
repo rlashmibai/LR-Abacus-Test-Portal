@@ -205,8 +205,11 @@ export default function TestRunner({ testId }: { testId: string }) {
 
   function focusNext(qNo: number) {
     const el = document.getElementById(`ans-${qNo + 1}`) as HTMLInputElement | null;
-    el?.focus();
-    el?.select();
+    if (!el) return;
+    el.focus();
+    el.select();
+    // On touch screens keep the next box clear of the keyboard.
+    if (window.matchMedia("(pointer: coarse)").matches) el.scrollIntoView({ block: "center" });
   }
 
   const answeredCount = useMemo(
@@ -285,7 +288,7 @@ export default function TestRunner({ testId }: { testId: string }) {
         </div>
       </header>
 
-      <main className="w-full p-4 pb-20 sm:p-6 sm:pb-24">
+      <main className="w-full p-4 pb-28 sm:p-6 sm:pb-24">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-xl font-semibold text-ink">Questions</h2>
@@ -323,20 +326,20 @@ export default function TestRunner({ testId }: { testId: string }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 md:grid-cols-10">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-10">
           {session.questions.map((q) => {
             const isAnswered = parseAnswer(answers[q.qNo]) !== null;
             return (
               <div
                 key={q.qNo}
-                className="flex flex-col rounded-xl bg-white p-2 shadow-sm ring-1 ring-line"
+                className="flex min-w-0 flex-col rounded-xl bg-white p-2 shadow-sm ring-1 ring-line"
               >
-                <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-ink-faint">
+                <p className="mb-1.5 whitespace-nowrap text-xs font-bold uppercase tracking-wide text-ink-faint">
                   Q.No {q.qNo}
                 </p>
-                <div className="mb-2 space-y-1 text-right font-mono text-base font-semibold text-ink">
+                <div className="mb-2 space-y-1 text-right font-mono text-base font-semibold text-ink max-sm:mx-auto max-sm:w-fit">
                   {q.values.map((v, i) => (
-                    <div key={i} className="rounded-md bg-white px-2 py-1">
+                    <div key={i} className="whitespace-nowrap rounded-md bg-white px-2 py-1">
                       {formatRow(q.opKind ?? session.operation, v, i, q.signs[i])}
                     </div>
                   ))}
@@ -352,9 +355,10 @@ export default function TestRunner({ testId }: { testId: string }) {
                     }
                   }}
                   inputMode="numeric"
+                  enterKeyHint={q.qNo === session.questions.length ? "done" : "next"}
                   placeholder="Ans"
                   aria-label={`Answer for question ${q.qNo}`}
-                  className={`mt-auto rounded-lg border px-2 py-1.5 text-center text-base font-bold outline-none transition ${
+                  className={`mt-auto w-full min-w-0 rounded-lg border px-2 py-1.5 text-center text-base font-bold outline-none transition ${
                     isAnswered
                       ? "border-good bg-good-soft text-good"
                       : "border-line text-ink placeholder:font-normal placeholder:text-ink-faint focus:border-brand focus:ring-2 focus:ring-brand-soft"
@@ -365,7 +369,7 @@ export default function TestRunner({ testId }: { testId: string }) {
           })}
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+        <div className="mt-6 hidden flex-wrap items-center justify-between gap-3 border-t border-line pt-5 sm:flex">
           <p className="text-sm text-ink-soft">
             {answeredCount} of {totalQuestions} answered
           </p>
@@ -385,6 +389,22 @@ export default function TestRunner({ testId }: { testId: string }) {
           </div>
         </div>
       </main>
+
+      {/* On a phone the count and Submit stay in reach while scrolling. */}
+      <div
+        data-bottom-bar
+        className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-line bg-surface px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgba(0,0,0,0.06)] sm:hidden"
+      >
+        <p className="text-sm font-semibold text-ink-soft">
+          {answeredCount} of {totalQuestions} answered
+        </p>
+        <button
+          onClick={() => setShowConfirm(true)}
+          className="whitespace-nowrap rounded-xl bg-brand px-8 py-2.5 text-sm font-bold text-white hover:bg-brand-dark"
+        >
+          Submit
+        </button>
+      </div>
 
       {submitFailed !== null && (
         <SubmitFailedModal

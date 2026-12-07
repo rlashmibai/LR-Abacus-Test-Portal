@@ -24,7 +24,7 @@ export default function ContactPage() {
           </Link>
           <Link
             href="/"
-            className="flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-brand"
+            className="-my-2.5 flex items-center gap-1.5 py-2.5 text-sm font-semibold text-ink-soft hover:text-brand"
           >
             <ArrowLeft size={15} />
             Back home

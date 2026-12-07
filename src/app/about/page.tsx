@@ -30,7 +30,7 @@ export default async function AboutPage() {
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-brand"
+              className="-my-2.5 flex items-center gap-1.5 py-2.5 text-sm font-semibold text-ink-soft hover:text-brand"
             >
               <ArrowLeft size={15} />
               Back home
@@ -142,7 +142,7 @@ export default async function AboutPage() {
           </div>
           <Link
             href="/contact"
-            className="mt-1 text-sm font-semibold text-brand hover:underline"
+            className="-mt-1 py-2 text-sm font-semibold text-brand hover:underline"
           >
             Spotted a bug or have feedback? Get in touch
           </Link>

@@ -49,6 +49,26 @@ body {
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
 
+/* Wrap headings into even lines, and avoid leaving one word alone at the end
+   of a paragraph. In the base layer so a utility class can still override. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+/* On a phone, lift the back-to-top button clear of any bar fixed to the bottom. */
+@media (width < 40rem) {
+  body:has([data-bottom-bar]) [data-scroll-top] {
+    bottom: 5.5rem;
+  }
+}
+
 @keyframes confetti-fall {
   0% {
     transform: translateY(-10vh) rotate(0deg);

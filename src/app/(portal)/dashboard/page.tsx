@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FileText, Clock, ListChecks, Award, ArrowRight, Flame } from "lucide-react";
+import { ListChecks, Award, Trophy, ArrowRight, Flame } from "lucide-react";
 import { getResultsByStudentId } from "@/lib/store";
 import { requireSessionOrRedirect } from "@/lib/auth";
 import AbacusIllustration from "@/components/AbacusIllustration";
@@ -8,35 +8,27 @@ import { computeStreakInfo } from "@/lib/streak";
 
 const DAY_INITIALS = ["S", "M", "T", "W", "T", "F", "S"];
 
-const DURATION_MINUTES = 10;
-const TOTAL_QUESTIONS = 100;
-const TOTAL_MARKS = 100;
-
 export default async function DashboardPage() {
   const student = await requireSessionOrRedirect();
   const studentResults = await getResultsByStudentId(student.id);
   const lastResult = studentResults[0];
   const streak = computeStreakInfo(studentResults);
+  const bestPercent = studentResults.length
+    ? Math.max(...studentResults.map((r) => r.scorePercent))
+    : null;
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       {/* Hero */}
       <section className="relative overflow-hidden rounded-3xl bg-brand-soft p-8 md:p-10">
-        <div className="max-w-xl">
-          <span className="inline-block rounded-full bg-white px-3 py-1 text-xs font-semibold tracking-wide text-brand">
-            PRACTICE MODE
-          </span>
-          <h2 className="mt-4 font-display text-3xl font-semibold text-ink md:text-4xl">
-            Practice Test Details
+        <div className="min-w-0 max-w-xl break-words">
+          <h2 className="font-display text-3xl font-semibold text-ink md:text-4xl">
+            Hi {student.name}{" "}👋
           </h2>
           <p className="mt-3 text-ink-soft">
-            Review your test information before you start your learning
-            adventure!
+            Ready for some practice? Pick a test and begin.
           </p>
-          <p className="mt-4 font-medium text-brand">
-            Hi {student.name} 👋 - you&apos;re all set!
-          </p>
-          <p className="mt-1 font-display text-sm italic text-ink-soft">
+          <p className="mt-3 font-display text-sm italic text-ink-soft">
             &ldquo;{pickQuote(todaySeed())}&rdquo;
           </p>
           <Link
@@ -53,14 +45,14 @@ export default async function DashboardPage() {
       {/* Quick stats */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard
-          icon={<Clock size={18} />}
-          label="Duration"
-          value={`${DURATION_MINUTES} Mins`}
+          icon={<ListChecks size={18} />}
+          label="Tests Taken"
+          value={String(studentResults.length)}
         />
         <StatCard
-          icon={<ListChecks size={18} />}
-          label="Questions"
-          value={`${TOTAL_QUESTIONS}`}
+          icon={<Trophy size={18} />}
+          label="Best Score"
+          value={bestPercent === null ? "-" : `${bestPercent}%`}
         />
         <StatCard
           icon={<Award size={18} />}
@@ -93,7 +85,7 @@ export default async function DashboardPage() {
         <div className="flex items-center gap-2">
           {streak.last7Days.map((day, i) => (
             <div key={i} className="flex flex-col items-center gap-1">
-              <span className="text-[10px] font-semibold uppercase text-ink-faint">
+              <span className="text-xs font-semibold uppercase text-ink-soft">
                 {DAY_INITIALS[day.weekday]}
               </span>
               <div
@@ -110,32 +102,6 @@ export default async function DashboardPage() {
             </div>
           ))}
         </div>
-      </section>
-
-      {/* Test specifications */}
-      <section className="rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-line md:p-8">
-        <div className="mb-6 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-brand-soft p-2 text-brand">
-              <FileText size={20} />
-            </div>
-            <h3 className="font-display text-lg font-semibold text-ink">
-              Test Specifications
-            </h3>
-          </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-good-soft px-3 py-1 text-xs font-semibold text-good">
-            <span className="h-1.5 w-1.5 rounded-full bg-good" />
-            Active
-          </span>
-        </div>
-
-        <dl className="divide-y divide-line">
-          <Row label="Student ID" value={student.id} />
-          <Row label="Name" value={student.name} />
-          <Row label="Duration" value={`${DURATION_MINUTES} Mins`} />
-          <Row label="Questions" value={`${TOTAL_QUESTIONS}`} />
-          <Row label="Total Marks" value={`${TOTAL_MARKS}`} />
-        </dl>
       </section>
 
       {lastResult && (
@@ -157,15 +123,9 @@ export default async function DashboardPage() {
           </div>
         </section>
       )}
-    </div>
-  );
-}
 
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex items-center justify-between py-3.5 text-sm">
-      <span className="text-ink-soft">{label}</span>
-      <span className="font-semibold text-ink">{value}</span>
+      {/* Needed if someone asks for their data to be deleted. */}
+      <p className="break-all text-center text-xs text-ink-soft">Student ID: {student.id}</p>
     </div>
   );
 }
