@@ -130,15 +130,6 @@ const SHOWCASE = [
       "For addition & subtraction, decide how many numbers to add up in each question - 2 for a quick sum, up to 4 for a longer running total.",
   },
   {
-    src: "/images/showcase/sample-preview-fit.png",
-    width: 1200,
-    height: 435,
-    layout: "wide" as ShowcaseLayout,
-    alt: "Screenshot of a live sample question preview",
-    caption:
-      "Before the test even starts, see a real example question built from your exact choices - so there are no surprises once you begin.",
-  },
-  {
     src: "/images/showcase/question-count-fit.png",
     width: 1200,
     height: 263,
