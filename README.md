@@ -17,7 +17,7 @@ This practice portal is completely free to use.
 
 ## What's inside
 
-- Guest, register, and login flows with session-based auth
+- Guest, register, and login flows with secure sign-in
 - Custom test length (25 / 50 / 100 questions) across addition & subtraction,
   multiplication, and division
 - Practice mode (untimed) and Exam mode (timed, with auto-submit)
@@ -26,51 +26,33 @@ This practice portal is completely free to use.
 - 14 badges/achievements earned automatically from test history
 - A printable certificate, unlocked once a student earns their first badge
 - Light sound effects and animations across the app
-- An [About Me](src/app/about/page.tsx) page telling the story behind the site
+- An About Me page telling the story behind the site
 
 ## Stack
 
 - **Next.js 16** (App Router, Turbopack) + TypeScript + Tailwind CSS 4
 - **Neon** (serverless Postgres) for students, test sessions, and results in
-  production ([`src/lib/db.ts`](src/lib/db.ts)); falls back to local JSON
-  files under [`data/`](data) for local development when no database is
-  configured ([`src/lib/store.ts`](src/lib/store.ts))
+  production
 - Hosted on **Netlify**
 
 ## Flow
 
-1. **[Dashboard](src/app/(portal)/dashboard/page.tsx)** - a student's stats
+1. **Dashboard** - a student's stats
    and a "Start Practice Test" call to action.
-2. **[Test setup](src/app/(portal)/test-setup/page.tsx)** - choose operation,
+2. **Test setup** - choose operation,
    digit size, length, and practice vs. exam mode.
-3. **[Instructions](src/app/(portal)/instructions/page.tsx)** - test rules;
-   "Proceed to Test" creates a new test session
-   ([`POST /api/tests`](src/app/api/tests/route.ts)) with a freshly generated
+3. **Instructions** - test rules;
+   "Proceed to Test" creates a new test session with a freshly generated
    question set.
-4. **[Online Test](src/app/test/[testId]/page.tsx)** - a live countdown timer
-   (exam mode only) and a question grid. Progress is mirrored to
-   `sessionStorage` so an accidental refresh doesn't lose answers or reset the
+4. **Online Test** - a live countdown timer
+   (exam mode only) and a question grid. An accidental refresh doesn't lose answers or reset the
    clock. The timer auto-submits when it hits zero.
-5. **[Results](src/app/(portal)/results/[resultId]/page.tsx)** - score ring,
+5. **Results** - score ring,
    answered/unanswered/correct stats, and a full per-question answer review.
-6. **[Achievements](src/app/(portal)/achievements/page.tsx)** and
-   **[Certificate](src/app/(portal)/certificate/page.tsx)** - badges earned
+6. **Achievements** and
+   **Certificate** - badges earned
    from a student's result history, and a printable certificate once any
    badge is earned.
 
 Questions are abacus-style running-sum drills (add/subtract a short sequence
-of numbers, or multiplication/division problems) generated per level in
-[`src/lib/questions.ts`](src/lib/questions.ts).
-
-## Getting started
-
-```bash
-npm install
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000). Without a `DATABASE_URL`
-set, the portal runs against local JSON files and starts on a seeded demo
-student defined in [`data/students.json`](data/students.json). Set
-`DATABASE_URL` (a Neon/Postgres connection string) to run against a real
-database instead.
+of numbers, or multiplication/division problems) generated per level.
